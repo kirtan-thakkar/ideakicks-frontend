@@ -1,8 +1,10 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router";
 import { TwitterLogo, InstagramLogo, LinkedinLogo, YoutubeLogo } from "@phosphor-icons/react";
 import { Logo } from "./Logo";
-import { GradientCanvas } from "../common/GradientCanvas";
 import { FooterCharacters } from "./FooterCharacters";
+
+const GradientCanvas = lazy(() => import("../common/GradientCanvas").then(m => ({ default: m.GradientCanvas })));
 
 const CD = "'Clash Display', sans-serif";
 const SAT = "'Satoshi', sans-serif";
@@ -42,7 +44,9 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[#082D4D] pt-36 text-white md:pt-44" style={{ fontFamily: SAT }}>
       <div className="pointer-events-none absolute inset-0 z-0 opacity-95" aria-hidden="true">
-        <GradientCanvas variant="footer" />
+        <Suspense fallback={null}>
+          <GradientCanvas variant="footer" />
+        </Suspense>
       </div>
       <div
         className="pointer-events-none absolute inset-0 z-0 bg-[#082D4D]/34 backdrop-blur-2xl"

@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Clock, Users, RocketLaunch, Coins, Handshake } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import { AnimatedSection, StaggerContainer, StaggerItem } from "../components/common/AnimatedSection";
-import { GradientCanvas } from "../components/common/GradientCanvas";
+
+// Lazy-load WebGL canvas so OGL and shaders don't block critical main-thread boot
+const GradientCanvas = lazy(() => import("../components/common/GradientCanvas").then(m => ({ default: m.GradientCanvas })));
 
 const CD = "'Clash Display', sans-serif";
 const SAT = "'Satoshi', sans-serif";
@@ -83,7 +85,7 @@ function FeaturedCard() {
             <p className="text-base text-[#082D4D] font-heading font-semibold leading-none mb-1">
               {FEATURED.creator}
             </p>
-            <p className="text-xs text-[#082D4D]/50">{FEATURED.creatorHandle}</p>
+            <p className="text-xs text-[#082D4D]/75">{FEATURED.creatorHandle}</p>
           </div>
         </div>
 
@@ -97,7 +99,7 @@ function FeaturedCard() {
           <div className="mb-4 flex items-end justify-between gap-4">
             <div>
               <p className="text-3xl text-[#082D4D] font-heading font-medium leading-none">{FEATURED.raised}</p>
-              <p className="mt-1 text-xs text-[#082D4D]/50">pledged of {FEATURED.goal} goal</p>
+              <p className="mt-1 text-xs text-[#082D4D]/75">pledged of {FEATURED.goal} goal</p>
             </div>
             <span className="text-sm font-bold text-[#6FD179]">{FEATURED.funded}% funded</span>
           </div>
@@ -105,7 +107,7 @@ function FeaturedCard() {
             <div className="h-full rounded-full bg-[#6FD179]" style={{ width: `${Math.min(FEATURED.funded, 100)}%` }} />
           </div>
         </div>
-        <div className="mt-5 flex items-center justify-between gap-4 text-[0.75rem] text-[#082D4D]/50">
+        <div className="mt-5 flex items-center justify-between gap-4 text-[0.75rem] text-[#082D4D]/75">
           <span className="text-[#6FD179] font-bold uppercase tracking-[0.08em]">{FEATURED.category}</span>
           <div className="flex flex-wrap justify-end gap-x-4 gap-y-1">
             <span className="flex items-center gap-1.5"><Users size={11} /> {FEATURED.backers.toLocaleString()} backers</span>
@@ -158,12 +160,12 @@ function ProjectCard({ p }: { p: typeof CURATED[0] }) {
           <div className="mt-auto pt-4 border-t border-[#082D4D]/06">
             <div className="flex justify-between text-sm mb-1.5">
               <span className="text-[#082D4D] font-bold">{p.raised}</span>
-              <span className="text-[#082D4D]/50">{p.funded}% funded</span>
+              <span className="text-[#082D4D]/75">{p.funded}% funded</span>
             </div>
             <div className="h-[2px] bg-[#082D4D]/10 rounded-full overflow-hidden">
               <div className="h-full bg-[#6FD179] rounded-full" style={{ width: `${Math.min(p.funded, 100)}%` }} />
             </div>
-            <div className="flex items-center gap-3 mt-2.5 text-xs text-[#082D4D]/45">
+            <div className="flex items-center gap-3 mt-2.5 text-xs text-[#082D4D]/75">
               <span className="flex items-center gap-1"><Users size={10} /> {p.backers.toLocaleString()}</span>
               <span className="flex items-center gap-1"><Clock size={10} /> {p.daysLeft}d left</span>
             </div>
@@ -185,7 +187,9 @@ export function Home() {
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.96]"
           aria-hidden="true"
         >
-          <GradientCanvas />
+          <Suspense fallback={null}>
+            <GradientCanvas />
+          </Suspense>
         </div>
         <div
           className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.12)_0%,rgba(15,76,130,0.03)_42%,rgba(15,76,130,0.12)_76%,rgba(8,45,77,0.20)_100%)]"
