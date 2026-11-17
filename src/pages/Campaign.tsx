@@ -106,7 +106,7 @@ function CampaignTab({ project }: { project: any }) {
     <div>
       <div className="rounded-2xl overflow-hidden mb-8 aspect-video shadow-md border border-[#082D4D]/08 relative group">
         {project.video ? (
-          <video src={project.video} autoPlay loop muted playsInline className="w-full h-full object-contain bg-[#082D4D]/05" />
+          <video src={project.video} preload="metadata" autoPlay loop muted playsInline className="w-full h-full object-contain bg-[#082D4D]/05" />
         ) : (
           <ImageWithFallback src={project.image} alt={project.title} className="w-full h-full object-contain bg-[#082D4D]/05 hover:scale-[1.01] transition-transform duration-700" />
         )}
@@ -129,7 +129,7 @@ function CampaignTab({ project }: { project: any }) {
           if (block.type === "video") {
             return (
               <div key={i} className="rounded-2xl overflow-hidden my-8 border border-[#082D4D]/08 shadow-sm transition-shadow duration-300">
-                <video src={block.src} autoPlay loop muted playsInline className="w-full h-auto object-contain" />
+                <video src={block.src} preload="metadata" autoPlay loop muted playsInline className="w-full h-auto object-contain" />
               </div>
             );
           }

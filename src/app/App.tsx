@@ -1,30 +1,32 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { GlobalCTA } from "../components/common/GlobalCTA";
 import { Home } from "../pages/Home";
-import { Explore } from "../pages/Explore";
-import { Login } from "../pages/Login";
-import { Signup } from "../pages/Signup";
-import { Dashboard } from "../pages/Dashboard";
-import { Campaign } from "../pages/Campaign";
-import { CampaignUpdates } from "../pages/CampaignUpdates";
-import { BackCampaign } from "../pages/BackCampaign";
-import { StartProject } from "../pages/StartProject";
-import { AboutUs } from "../pages/AboutUs";
-import { BackerLanding } from "../pages/BackerLanding";
-import { VendorLanding } from "../pages/VendorLanding";
-import { HowItWorks } from "../pages/HowItWorks";
-import { Pricing } from "../pages/Pricing";
-import { SuccessStories } from "../pages/SuccessStories";
-import { Contact } from "../pages/Contact";
-import { ForgotPassword } from "../pages/ForgotPassword";
-import { Onboarding } from "../pages/Onboarding";
-import { Legal } from "../pages/Legal";
 
-import { ProjectWizard } from "../pages/ProjectWizard";
-import { CreatorStudio } from "../pages/CreatorStudio";
-import { Waitlist } from "../pages/Waitlist";
+// Code-split all other pages to slash initial bundle size and JavaScript execution time
+const Explore = lazy(() => import("../pages/Explore").then(m => ({ default: m.Explore })));
+const Login = lazy(() => import("../pages/Login").then(m => ({ default: m.Login })));
+const Signup = lazy(() => import("../pages/Signup").then(m => ({ default: m.Signup })));
+const Dashboard = lazy(() => import("../pages/Dashboard").then(m => ({ default: m.Dashboard })));
+const Campaign = lazy(() => import("../pages/Campaign").then(m => ({ default: m.Campaign })));
+const CampaignUpdates = lazy(() => import("../pages/CampaignUpdates").then(m => ({ default: m.CampaignUpdates })));
+const BackCampaign = lazy(() => import("../pages/BackCampaign").then(m => ({ default: m.BackCampaign })));
+const StartProject = lazy(() => import("../pages/StartProject").then(m => ({ default: m.StartProject })));
+const AboutUs = lazy(() => import("../pages/AboutUs").then(m => ({ default: m.AboutUs })));
+const BackerLanding = lazy(() => import("../pages/BackerLanding").then(m => ({ default: m.BackerLanding })));
+const VendorLanding = lazy(() => import("../pages/VendorLanding").then(m => ({ default: m.VendorLanding })));
+const HowItWorks = lazy(() => import("../pages/HowItWorks").then(m => ({ default: m.HowItWorks })));
+const Pricing = lazy(() => import("../pages/Pricing").then(m => ({ default: m.Pricing })));
+const SuccessStories = lazy(() => import("../pages/SuccessStories").then(m => ({ default: m.SuccessStories })));
+const Contact = lazy(() => import("../pages/Contact").then(m => ({ default: m.Contact })));
+const ForgotPassword = lazy(() => import("../pages/ForgotPassword").then(m => ({ default: m.ForgotPassword })));
+const Onboarding = lazy(() => import("../pages/Onboarding").then(m => ({ default: m.Onboarding })));
+const Legal = lazy(() => import("../pages/Legal").then(m => ({ default: m.Legal })));
+const ProjectWizard = lazy(() => import("../pages/ProjectWizard").then(m => ({ default: m.ProjectWizard })));
+const CreatorStudio = lazy(() => import("../pages/CreatorStudio").then(m => ({ default: m.CreatorStudio })));
+const Waitlist = lazy(() => import("../pages/Waitlist").then(m => ({ default: m.Waitlist })));
 
 import { Toaster } from "sonner";
 import { ScrollToTop } from "../components/common/ScrollToTop";
@@ -33,6 +35,10 @@ import { CharacterCursor } from "../components/common/CharacterCursor";
 const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application"];
 const NO_HEADER = ["/creator-studio"];
 const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/creator-studio", "/dashboard", "/campaign", "/waitlist"];
+
+function PageFallback() {
+  return <div className="min-h-screen bg-white" />;
+}
 
 function AppLayout() {
   const { pathname } = useLocation();
@@ -46,36 +52,38 @@ function AppLayout() {
       <CharacterCursor />
       <Toaster position="bottom-right" richColors />
       {!hideHeader && <Header />}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/creator-studio/:id" element={<CreatorStudio />} />
-        <Route path="/campaign/:id" element={<Campaign />} />
-        <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
-        <Route path="/campaign/:id/back" element={<BackCampaign />} />
-        <Route path="/start" element={<StartProject />} />
-        <Route path="/start/application" element={<ProjectWizard />} />
-        <Route path="/about" element={<AboutUs />} />
-        <Route path="/creators" element={<Navigate to="/start" replace />} />
-        <Route path="/backers" element={<BackerLanding />} />
-        <Route path="/vendors" element={<VendorLanding />} />
-        <Route path="/partners" element={<VendorLanding />} />
-        <Route path="/mentors" element={<Navigate to="/contact" replace />} />
-        <Route path="/investors" element={<Navigate to="/contact" replace />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
-        <Route path="/pricing" element={<Pricing />} />
-        <Route path="/success-stories" element={<SuccessStories />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/legal" element={<Legal />} />
-        <Route path="/waitlist" element={<Waitlist />} />
-        <Route path="/blog" element={<Navigate to="/explore" replace />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/creator-studio/:id" element={<CreatorStudio />} />
+          <Route path="/campaign/:id" element={<Campaign />} />
+          <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
+          <Route path="/campaign/:id/back" element={<BackCampaign />} />
+          <Route path="/start" element={<StartProject />} />
+          <Route path="/start/application" element={<ProjectWizard />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/creators" element={<Navigate to="/start" replace />} />
+          <Route path="/backers" element={<BackerLanding />} />
+          <Route path="/vendors" element={<VendorLanding />} />
+          <Route path="/partners" element={<VendorLanding />} />
+          <Route path="/mentors" element={<Navigate to="/contact" replace />} />
+          <Route path="/investors" element={<Navigate to="/contact" replace />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/success-stories" element={<SuccessStories />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/legal" element={<Legal />} />
+          <Route path="/waitlist" element={<Waitlist />} />
+          <Route path="/blog" element={<Navigate to="/explore" replace />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </Suspense>
       {!hideCTA && <GlobalCTA />}
       {!hideFooter && <Footer />}
     </>

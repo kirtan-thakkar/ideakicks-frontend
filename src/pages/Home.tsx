@@ -251,6 +251,7 @@ export function Home() {
 
       {/* ── Bento Intro Section ─────────────────────────────────────────────── */}
       <section className="relative z-10 w-full bg-white">
+        <h2 className="sr-only">How Ideakicks Works</h2>
         <div className="container-base pt-16 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(300px,400px)] gap-6">
           {/* Pictogram CTA */}
@@ -266,9 +267,9 @@ export function Home() {
                  />
                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                   <h4 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
+                   <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      1. Idea
-                   </h4>
+                   </h3>
                    <p className="text-white/90 text-sm md:text-base leading-relaxed">
                      Submit your vision for rigorous human review.
                    </p>
@@ -285,9 +286,9 @@ export function Home() {
                  />
                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                   <h4 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
+                   <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      2. Campaign
-                   </h4>
+                   </h3>
                    <p className="text-white/90 text-sm md:text-base leading-relaxed">
                      Launch to our community of early believers.
                    </p>
@@ -304,9 +305,9 @@ export function Home() {
                  />
                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                   <h4 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
+                   <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      3. Product
-                   </h4>
+                   </h3>
                    <p className="text-white/90 text-sm md:text-base leading-relaxed">
                      Get funded, build momentum, and ship it.
                    </p>
@@ -392,6 +393,10 @@ export function Home() {
                 <img
                   src="/characters/octopus.svg"
                   alt="Navi"
+                  width="144"
+                  height="144"
+                  loading="lazy"
+                  decoding="async"
                   className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 object-contain drop-shadow-[0_12px_24px_rgba(8,45,77,0.35)] -rotate-3 transition-transform duration-500 group-hover:rotate-0"
                 />
               </div>
@@ -401,6 +406,8 @@ export function Home() {
                 <img
                   src="/images/creators_path.jpg"
                   alt="For Creators"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
@@ -433,6 +440,10 @@ export function Home() {
                 <img
                   src="/characters/ant.svg"
                   alt="Myrme"
+                  width="144"
+                  height="144"
+                  loading="lazy"
+                  decoding="async"
                   className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 object-contain drop-shadow-[0_12px_24px_rgba(8,45,77,0.35)] rotate-3 transition-transform duration-500 group-hover:rotate-0"
                 />
               </div>
@@ -442,6 +453,8 @@ export function Home() {
                 <img
                   src="/images/backers_path.jpg"
                   alt="For Backers"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
@@ -474,6 +487,10 @@ export function Home() {
                 <img
                   src="/characters/bee.svg"
                   alt="Mimi"
+                  width="144"
+                  height="144"
+                  loading="lazy"
+                  decoding="async"
                   className="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 object-contain drop-shadow-[0_12px_24px_rgba(8,45,77,0.35)] -rotate-2 transition-transform duration-500 group-hover:rotate-0"
                 />
               </div>
@@ -483,6 +500,8 @@ export function Home() {
                 <img
                   src="/images/partners_path.jpg"
                   alt="For Partners"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
