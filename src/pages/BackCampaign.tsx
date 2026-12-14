@@ -15,17 +15,40 @@ export function BackCampaign() {
 
   const campaign = (id && CAMPAIGNS[id]) ? CAMPAIGNS[id] : CAMPAIGNS["1"];
 
-  const [selectedReward, setSelectedReward] = useState(rewardParam);
-  const [customAmount, setCustomAmount] = useState("");
+  const storageKey = `back_campaign_${campaign.id}`;
+  const loadSaved = () => {
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+  const saved = loadSaved();
+
+  const [selectedReward, setSelectedReward] = useState<string>(rewardParam || saved?.selectedReward || "");
+  const [customAmount, setCustomAmount] = useState<string>(saved?.customAmount ?? "");
   
   // Steps: 1 (Select Reward), 2 (Add-ons), 3 (Payment), 4 (Success)
-  const [step, setStep] = useState(1);
-  const [addons, setAddons] = useState<Record<string, number>>({});
+  const [step, setStep] = useState<number>(saved?.step && saved.step < 4 ? saved.step : 1);
+  const [addons, setAddons] = useState<Record<string, number>>(saved?.addons || {});
   
   const [form, setForm] = useState({ name: "", email: "", card: "", expiry: "", cvv: "", country: "IN", street: "", city: "", state: "", zip: "" });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [pledgeOverTime, setPledgeOverTime] = useState(false);
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const [pledgeOverTime, setPledgeOverTime] = useState<boolean>(saved?.pledgeOverTime ?? false);
+  const [paymentError, setPaymentError] = useState("");
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setPaymentError("");
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+  };
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ step, selectedReward, customAmount, addons, pledgeOverTime }));
+    } catch {
+      // ignore storage errors
+    }
+  }, [storageKey, step, selectedReward, customAmount, addons, pledgeOverTime]);
 
   useEffect(() => {
     if (!campaign) navigate("/");
@@ -39,6 +62,7 @@ export function BackCampaign() {
   const tierAmount = chosen?.amount ? Number(chosen.amount.replace(/[^0-9.]/g, '')) : 0;
   const bonus = customAmount ? Number(customAmount) : 0;
   const baseAmount = selectedReward === "none" ? bonus : tierAmount + bonus;
+  const isAmountValid = !Number.isNaN(bonus) && !Number.isNaN(baseAmount) && baseAmount >= 1 && bonus >= 0;
   
   // Dummy add-ons for the example
   const availableAddons = [
@@ -217,11 +241,16 @@ export function BackCampaign() {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <label className="block text-sm font-bold text-[#082D4D] mb-2">Pledge amount</label>
-                      <div className="flex gap-4">
+                      {paymentError && (
+                  <p className="text-sm text-red-600 mb-4 font-medium">{paymentError}</p>
+                )}
+
+                <div className="flex gap-4">
                         <div className="relative flex-1">
                           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#082D4D]/50 font-bold">₹</span>
                           <input
                             type="number"
+                            min="1"
                             value={customAmount}
                             onChange={(e) => setCustomAmount(e.target.value)}
                             className="w-full h-12 pl-8 pr-4 rounded-xl border border-[#0F4C82]/20 bg-white text-[#082D4D] outline-none focus:border-[#0F4C82]"
@@ -233,12 +262,15 @@ export function BackCampaign() {
                             e.stopPropagation();
                             setStep(2);
                           }}
-                          disabled={!baseAmount}
+                          disabled={!isAmountValid}
                           className="h-12 px-8 bg-[#082D4D] text-white font-bold rounded-xl hover:bg-[#0F4C82] disabled:opacity-50 transition-colors"
                         >
                           Continue
                         </button>
                       </div>
+                      {!isAmountValid && customAmount !== "" && (
+                        <p className="text-xs text-red-600 mt-2">Pledge amount must be at least ₹1.</p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -304,12 +336,16 @@ export function BackCampaign() {
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#082D4D]/50 font-bold">₹</span>
                             <input
                               type="number"
+                              min="0"
                               value={customAmount}
                               onChange={(e) => setCustomAmount(e.target.value)}
                               placeholder="0"
                               className="w-full h-12 pl-8 pr-4 rounded-xl border border-[#0F4C82]/20 bg-white text-[#082D4D] outline-none focus:border-[#0F4C82]"
                             />
                           </div>
+                          {!isAmountValid && (
+                            <p className="text-xs text-red-600 mt-2">Bonus support cannot be negative and total pledge must be at least ₹1.</p>
+                          )}
                         </div>
                         <div className="flex items-end">
                           <button
@@ -318,7 +354,8 @@ export function BackCampaign() {
                               e.stopPropagation();
                               setStep(2);
                             }}
-                            className="h-12 px-8 bg-[#082D4D] text-white font-bold rounded-xl hover:bg-[#0F4C82] transition-colors shadow-md hover:shadow-lg"
+                            disabled={!isAmountValid}
+                            className="h-12 px-8 bg-[#082D4D] text-white font-bold rounded-xl hover:bg-[#0F4C82] disabled:opacity-50 transition-colors shadow-md hover:shadow-lg"
                           >
                             Continue
                           </button>
@@ -395,7 +432,38 @@ export function BackCampaign() {
                 Payment
               </h1>
 
-              <form onSubmit={(e) => { e.preventDefault(); setStep(4); }}>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const cardDigits = form.card.replace(/\s+/g, "");
+                if (!/^\d{13,19}$/.test(cardDigits)) {
+                  setPaymentError("Please enter a valid card number (13-19 digits).");
+                  return;
+                }
+                if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(form.expiry.trim())) {
+                  setPaymentError("Please enter a valid expiry date in MM/YY format.");
+                  return;
+                }
+                if (!/^\d{3,4}$/.test(form.cvv.trim())) {
+                  setPaymentError("Please enter a valid 3 or 4 digit CVV.");
+                  return;
+                }
+                if (!form.name.trim()) {
+                  setPaymentError("Please enter the name on your card.");
+                  return;
+                }
+                if (chosen) {
+                  if (!form.street.trim() || !form.city.trim() || !form.state.trim()) {
+                    setPaymentError("Please complete all required shipping address fields.");
+                    return;
+                  }
+                  if (form.zip.trim().length < 4) {
+                    setPaymentError("Please enter a valid ZIP/postal code (at least 4 characters).");
+                    return;
+                  }
+                }
+                setPaymentError("");
+                setStep(4);
+              }}>
                 <div className="bg-white rounded-2xl border border-[#0F4C82]/10 p-8 mb-8 shadow-sm">
                   <h3 className="text-[#082D4D] font-bold text-lg mb-6 flex items-center gap-2">
                     <ShieldCheck size={20} className="text-[#6FD179]" /> Secure Checkout
@@ -485,6 +553,10 @@ export function BackCampaign() {
                     You will only be charged if the project reaches its funding goal by the campaign deadline.
                   </p>
                 </div>
+
+                {paymentError && (
+                  <p className="text-sm text-red-600 mb-4 font-medium">{paymentError}</p>
+                )}
 
                 <div className="flex gap-4">
                   <button type="button" onClick={() => setStep(2)} className="h-14 px-8 bg-white border border-[#0F4C82]/20 text-[#082D4D] font-bold rounded-xl hover:bg-[#0F4C82]/5 transition-colors">

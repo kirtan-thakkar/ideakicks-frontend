@@ -269,7 +269,7 @@ export function Home() {
                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                    loading="lazy"
                  />
-                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent group-hover:from-black/95 group-hover:via-black/50 transition-all duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                    <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      1. Idea
@@ -288,7 +288,7 @@ export function Home() {
                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                    loading="lazy"
                  />
-                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent group-hover:from-black/95 group-hover:via-black/50 transition-all duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                    <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      2. Campaign
@@ -307,7 +307,7 @@ export function Home() {
                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                    loading="lazy"
                  />
-                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent group-hover:from-black/95 group-hover:via-black/50 transition-all duration-300 pointer-events-none" />
                  <div className="relative z-10 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                    <h3 className="font-heading font-semibold text-2xl mb-2 text-white tracking-wide">
                      3. Product
@@ -414,7 +414,7 @@ export function Home() {
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/25 transition-opacity duration-300" />
                 <div className="relative z-10 flex flex-col h-full justify-between">
                   <div>
                     <h3 className="font-heading text-3xl font-medium mb-3 text-white shadow-sm drop-shadow-md">For Creators</h3>
@@ -434,16 +434,16 @@ export function Home() {
               </div>
             </div>
 
-            {/* Box 2: For Backers -> Myrme */}
+            {/* Box 2: For Backers -> Savi */}
             <div className="group relative">
-              {/* Peeking Character (Myrme - Ant) */}
+              {/* Peeking Character (Savi - Ant) */}
               <div 
                 className="absolute left-1/2 -translate-x-1/2 top-0 -translate-y-[68%] z-0 pointer-events-none transition-all duration-500 ease-out md:translate-y-6 md:opacity-0 md:group-hover:-translate-y-[68%] md:group-hover:opacity-100"
                 aria-hidden="true"
               >
                 <img
                   src="/characters/ant.svg"
-                  alt="Myrme"
+                  alt="Savi"
                   width="144"
                   height="144"
                   loading="lazy"
@@ -461,7 +461,7 @@ export function Home() {
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/25 transition-opacity duration-300" />
                 <div className="relative z-10 flex flex-col h-full justify-between">
                   <div>
                     <h3 className="font-heading text-3xl font-medium mb-3 text-white shadow-sm drop-shadow-md">For Backers</h3>
@@ -508,7 +508,7 @@ export function Home() {
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/20 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#082D4D]/95 via-[#082D4D]/70 to-[#082D4D]/25 transition-opacity duration-300" />
                 <div className="relative z-10 flex flex-col h-full justify-between">
                   <div>
                     <h3 className="font-heading text-3xl font-medium mb-3 text-white shadow-sm drop-shadow-md">For Partners</h3>

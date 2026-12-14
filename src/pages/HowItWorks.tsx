@@ -72,7 +72,7 @@ const roleJourneys = {
 
 const roleCharacters: Record<string, { name: string; svg: string; rotation: string }> = {
   creators: { name: "Navi", svg: "/characters/octopus.svg", rotation: "-rotate-3" },
-  backers: { name: "Myrme", svg: "/characters/ant.svg", rotation: "rotate-3" },
+  backers: { name: "Savi", svg: "/characters/ant.svg", rotation: "rotate-3" },
   partners: { name: "Mimi", svg: "/characters/bee.svg", rotation: "-rotate-2" },
 };
 

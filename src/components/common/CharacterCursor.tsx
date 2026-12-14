@@ -19,7 +19,7 @@ const ROUTE_CHARACTERS: Record<string, CursorCharacter> = {
     svg: "/characters/octopus.svg",
   },
   "/backers": {
-    name: "Myrme",
+    name: "Savi",
     role: "The Backer",
     svg: "/characters/ant.svg",
   },

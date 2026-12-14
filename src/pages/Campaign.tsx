@@ -106,7 +106,7 @@ function CampaignTab({ project }: { project: any }) {
     <div>
       <div className="rounded-2xl overflow-hidden mb-8 aspect-video shadow-md border border-[#082D4D]/08 relative group">
         {project.video ? (
-          <video src={project.video} preload="metadata" autoPlay loop muted playsInline className="w-full h-full object-contain bg-[#082D4D]/05" />
+          <video src={project.video} preload="metadata" controls loop muted playsInline className="w-full h-full object-contain bg-[#082D4D]/05" />
         ) : (
           <ImageWithFallback src={project.image} alt={project.title} className="w-full h-full object-contain bg-[#082D4D]/05 hover:scale-[1.01] transition-transform duration-700" />
         )}
@@ -129,7 +129,7 @@ function CampaignTab({ project }: { project: any }) {
           if (block.type === "video") {
             return (
               <div key={i} className="rounded-2xl overflow-hidden my-8 border border-[#082D4D]/08 shadow-sm transition-shadow duration-300">
-                <video src={block.src} preload="metadata" autoPlay loop muted playsInline className="w-full h-auto object-contain" />
+                <video src={block.src} preload="metadata" controls loop muted playsInline className="w-full h-auto object-contain" />
               </div>
             );
           }
@@ -330,6 +330,10 @@ function FAQTab({ project }: { project: any }) {
 }
 
 function UpdatesTab({ project }: { project: any }) {
+  const [likedUpdates, setLikedUpdates] = useState<Record<string, boolean>>({});
+  const toggleUpdateLike = (updateId: string) => {
+    setLikedUpdates((prev) => ({ ...prev, [updateId]: !prev[updateId] }));
+  };
   return (
     <div>
       <p className="text-sm text-[#082D4D]/55 mb-6" style={{ fontFamily: SAT }}>{project.updates} updates from the creator.</p>
@@ -347,8 +351,13 @@ function UpdatesTab({ project }: { project: any }) {
               <p key={i} className="text-sm text-[#082D4D]/70 leading-relaxed mb-3 last:mb-0" style={{ fontFamily: SAT }}>{para}</p>
             ))}
             <div className="mt-4 pt-4 border-t border-[#082D4D]/06 flex items-center gap-4">
-              <button className="flex items-center gap-1.5 text-xs text-[#082D4D]/45 hover:text-[#0F4C82] transition-colors" style={{ fontFamily: SAT }}>
-                <ThumbsUp size={12} /> Like update
+              <button
+                type="button"
+                onClick={() => toggleUpdateLike(u.id)}
+                className={`flex items-center gap-1.5 text-xs transition-colors ${likedUpdates[u.id] ? "text-[#0F4C82] font-bold" : "text-[#082D4D]/45 hover:text-[#0F4C82]"}`}
+                style={{ fontFamily: SAT }}
+              >
+                <ThumbsUp size={12} /> {likedUpdates[u.id] ? "Liked" : "Like update"}
               </button>
             </div>
           </article>
@@ -360,28 +369,61 @@ function UpdatesTab({ project }: { project: any }) {
 
 function CommentsTab({ project }: { project: any }) {
   const [comment, setComment] = useState("");
+  const [comments, setComments] = useState<any[]>(project.commentsList || []);
+  const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
+
+  const handleToggleLike = (commentId: string) => {
+    setLikedComments((prev) => ({ ...prev, [commentId]: !prev[commentId] }));
+  };
+
+  const handlePostComment = () => {
+    const trimmed = comment.trim();
+    if (!trimmed) return;
+    const newComment = {
+      id: `user-${Date.now()}`,
+      name: "You",
+      avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80",
+      backer: true,
+      time: "Just now",
+      text: trimmed,
+      likes: 0,
+    };
+    setComments((prev) => [...prev, newComment]);
+    setComment("");
+    toast.success("Comment posted!");
+  };
+
   return (
     <div>
-      <p className="text-sm text-[#082D4D]/55 mb-6" style={{ fontFamily: SAT }}>{project.comments} comments from the community.</p>
+      <p className="text-sm text-[#082D4D]/55 mb-6" style={{ fontFamily: SAT }}>{comments.length} comments from the community.</p>
       <div className="flex flex-col gap-6 mb-8">
-        {(project.commentsList || []).map((c: any) => (
-          <div key={c.id} className="flex gap-3">
-            <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-[#0F4C82]/10">
-              <ImageWithFallback src={c.avatar} alt={c.name} className="w-full h-full object-cover" />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-sm font-bold text-[#082D4D]" style={{ fontFamily: SAT }}>{c.name}</span>
-                {c.backer && <span className="text-[0.6rem] font-bold tracking-wider uppercase text-[#6FD179]">Backer</span>}
-                <span className="text-xs text-[#082D4D]/35" style={{ fontFamily: SAT }}>{c.time}</span>
+        {comments.map((c: any) => {
+          const isLiked = !!likedComments[c.id];
+          const likeCount = (c.likes || 0) + (isLiked ? 1 : 0);
+          return (
+            <div key={c.id} className="flex gap-3">
+              <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-[#0F4C82]/10">
+                <ImageWithFallback src={c.avatar} alt={c.name} className="w-full h-full object-cover" />
               </div>
-              <p className="text-sm text-[#082D4D]/70 leading-relaxed mb-2" style={{ fontFamily: SAT }}>{c.text}</p>
-              <button className="flex items-center gap-1 text-xs text-[#082D4D]/35 hover:text-[#0F4C82] transition-colors" style={{ fontFamily: SAT }}>
-                <ThumbsUp size={11} /> {c.likes}
-              </button>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm font-bold text-[#082D4D]" style={{ fontFamily: SAT }}>{c.name}</span>
+                  {c.backer && <span className="text-[0.6rem] font-bold tracking-wider uppercase text-[#6FD179]">Backer</span>}
+                  <span className="text-xs text-[#082D4D]/35" style={{ fontFamily: SAT }}>{c.time}</span>
+                </div>
+                <p className="text-sm text-[#082D4D]/70 leading-relaxed mb-2" style={{ fontFamily: SAT }}>{c.text}</p>
+                <button
+                  type="button"
+                  onClick={() => handleToggleLike(c.id)}
+                  className={`flex items-center gap-1 text-xs transition-colors ${isLiked ? "text-[#0F4C82] font-bold" : "text-[#082D4D]/35 hover:text-[#0F4C82]"}`}
+                  style={{ fontFamily: SAT }}
+                >
+                  <ThumbsUp size={11} /> {likeCount}
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="border-t border-[#082D4D]/08 pt-6">
         <h4 className="text-sm font-bold text-[#082D4D] mb-3" style={{ fontFamily: SAT }}>Leave a comment</h4>
@@ -393,7 +435,13 @@ function CommentsTab({ project }: { project: any }) {
           className="w-full px-4 py-3 rounded-xl border border-[#0F4C82]/18 bg-white text-[#082D4D] placeholder:text-[#082D4D]/30 outline-none focus:border-[#0F4C82] transition-colors text-sm resize-none mb-3"
           style={{ fontFamily: SAT }}
         />
-        <button className="h-10 px-6 bg-[#082D4D] text-white text-sm font-bold rounded-full hover:bg-[#0F4C82] transition-colors" style={{ fontFamily: SAT }}>
+        <button
+          type="button"
+          onClick={handlePostComment}
+          disabled={!comment.trim()}
+          className="h-10 px-6 bg-[#082D4D] text-white text-sm font-bold rounded-full hover:bg-[#0F4C82] transition-colors disabled:opacity-40"
+          style={{ fontFamily: SAT }}
+        >
           Post Comment
         </button>
       </div>
@@ -408,7 +456,24 @@ export function Campaign() {
   const [activeTab, setActiveTab] = useState("campaign");
   const [isSaved, setIsSaved] = useState(false);
 
-  const project = CAMPAIGNS[id as string] || CAMPAIGNS["1"];
+  const project = id ? CAMPAIGNS[id] : undefined;
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-[#FBFCFD] flex flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-3xl text-[#082D4D] mb-3" style={{ fontFamily: CD, fontWeight: 500 }}>Campaign not found</h1>
+        <p className="text-sm text-[#082D4D]/60 mb-6 max-w-md" style={{ fontFamily: SAT }}>
+          The campaign you are looking for does not exist or may have been removed.
+        </p>
+        <Link
+          to="/explore"
+          className="h-11 px-6 bg-[#082D4D] text-white text-sm font-bold rounded-full inline-flex items-center hover:bg-[#0F4C82] transition-colors"
+          style={{ fontFamily: SAT }}
+        >
+          Back to Explore
+        </Link>
+      </div>
+    );
+  }
   const tabs = getTabs(project);
 
   const handleToggleSave = () => {
