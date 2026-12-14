@@ -80,6 +80,12 @@ export function Onboarding() {
   const [avatarError, setAvatarError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+    };
+  }, [avatarUrl]);
+
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -92,6 +98,7 @@ export function Onboarding() {
       return;
     }
     setAvatarError("");
+    if (avatarUrl) URL.revokeObjectURL(avatarUrl);
     setAvatarUrl(URL.createObjectURL(file));
   }
 
@@ -272,7 +279,7 @@ export function Onboarding() {
                     style={{ backgroundColor: "#0F4C82", fontFamily: CD, fontSize: "1.25rem", fontWeight: 500 }}
                   >
                     {avatarUrl ? (
-                      <img src={avatarUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                      <img src={avatarUrl} alt="Profile preview" onError={() => setAvatarUrl("")} className="w-full h-full object-cover" />
                     ) : (
                       profile.name.trim() ? profile.name.trim().charAt(0).toUpperCase() : "?"
                     )}

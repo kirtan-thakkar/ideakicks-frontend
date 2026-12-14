@@ -185,15 +185,22 @@ export function Header() {
         </Link>
 
         {/* Center: Desktop Nav */}
-        <nav className={`hidden lg:flex absolute left-1/2 -translate-x-1/2 top-0 h-full items-center justify-center gap-4 xl:gap-7 px-2 transition-opacity duration-200 ${searchOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <nav className={`hidden lg:flex absolute left-1/2 -translate-x-1/2 top-0 h-full items-center justify-center gap-4 xl:gap-7 px-2 transition-opacity duration-200 ${searchOpen ? 'opacity-0 invisible pointer-events-none' : 'opacity-100'}`}>
           {NAV_LINKS.map((link) => {
             if (link.isDropdown) {
               const isActive = link.items!.some((item) => isLinkActive(item.href, location.pathname));
               return (
-                <div key={link.label} ref={solutionsRef} className="relative group py-1">
+                <div
+                  key={link.label}
+                  ref={solutionsRef}
+                  className="relative group py-1"
+                  onMouseEnter={() => setSolutionsOpen(true)}
+                  onMouseLeave={() => setSolutionsOpen(false)}
+                >
                   <button
                     type="button"
                     aria-expanded={solutionsOpen}
+                    aria-haspopup="true"
                     onClick={() => setSolutionsOpen((prev) => !prev)}
                     className={`relative flex items-center gap-1 text-[0.875rem] xl:text-[0.9375rem] transition-colors duration-200 whitespace-nowrap ${
                       isActive
@@ -202,15 +209,15 @@ export function Header() {
                     }`}
                   >
                     {link.label}
-                    <CaretDown size={14} className={`transition-transform duration-200 group-hover:rotate-180 ${solutionsOpen ? "rotate-180" : ""}`} />
+                    <CaretDown size={14} className={`transition-transform duration-200 ${solutionsOpen ? "rotate-180" : ""}`} />
                     {isActive && (
                       <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#6FD179] rounded-full" />
                     )}
                   </button>
                   <div className={`absolute top-full pt-4 left-1/2 -translate-x-1/2 transition-all duration-200 z-50 ${
                     solutionsOpen
-                      ? "opacity-100 translate-y-0 pointer-events-auto"
-                      : "opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto"
+                      ? "opacity-100 visible translate-y-0 pointer-events-auto"
+                      : "opacity-0 invisible translate-y-2 pointer-events-none"
                   }`}>
                     <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(8,45,77,0.12)] border border-[#082D4D]/08 py-2 w-48 flex flex-col font-sans relative">
                       {link.items!.map((item) => {
@@ -296,6 +303,8 @@ export function Header() {
             <button
               onClick={() => setProfileOpen(!profileOpen)}
               aria-label="Account menu"
+              aria-expanded={profileOpen}
+              aria-haspopup="true"
               className={`flex flex-shrink-0 w-9 h-9 items-center justify-center rounded-full transition-colors ${
                 profileOpen
                   ? "bg-[#082D4D]/08 text-[#0F4C82]"
@@ -349,6 +358,7 @@ export function Header() {
             className="lg:hidden w-11 h-11 flex items-center justify-center text-[#082D4D]/75 hover:text-[#082D4D] rounded-full hover:bg-[#082D4D]/04"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={20} /> : <List size={20} />}
           </button>
@@ -357,7 +367,12 @@ export function Header() {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="flex flex-col max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#082D4D]/08 bg-white/95 px-6 pb-8 pt-4 backdrop-blur-2xl lg:hidden shadow-xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="flex flex-col max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[#082D4D]/08 bg-white/95 px-6 pb-8 pt-4 backdrop-blur-2xl lg:hidden shadow-xl"
+        >
           {/* Mobile search bar */}
           <div className="mb-4 flex items-center gap-2 rounded-full bg-[#082D4D]/06 px-4 py-2.5">
             <MagnifyingGlass size={18} className="text-[#082D4D]/50 flex-shrink-0" />
@@ -371,6 +386,8 @@ export function Header() {
             />
             {searchQuery && (
               <button
+                type="button"
+                aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
                 className="text-[#082D4D]/40 hover:text-[#082D4D]"
               >

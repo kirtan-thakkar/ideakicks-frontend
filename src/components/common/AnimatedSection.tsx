@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
 interface AnimatedSectionProps {
@@ -14,8 +14,10 @@ export function AnimatedSection({
   delay = 0,
   direction = "up",
 }: AnimatedSectionProps) {
-  const initial =
-    direction === "up"
+  const reduceMotion = useReducedMotion();
+  const initial = reduceMotion
+    ? { opacity: 1 }
+    : direction === "up"
       ? { opacity: 0, y: 32 }
       : direction === "left"
       ? { opacity: 0, x: -32 }

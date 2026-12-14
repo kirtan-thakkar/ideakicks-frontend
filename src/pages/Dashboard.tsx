@@ -709,7 +709,7 @@ function SettingsPanel() {
                 style={{ backgroundColor: "#082D4D", fontFamily: CD, fontSize: "1.375rem", fontWeight: 400 }}
               >
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt={form.name} className="w-full h-full object-cover" />
+                  <img src={avatarUrl} alt={form.name} onError={() => setAvatarUrl(null)} className="w-full h-full object-cover" />
                 ) : (
                   form.name.charAt(0)
                 )}
@@ -721,9 +721,17 @@ function SettingsPanel() {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file && file.type.startsWith("image/")) {
-                    setAvatarUrl(URL.createObjectURL(file));
+                  if (!file) return;
+                  if (!file.type.startsWith("image/")) {
+                    setSecurityFeedback("Please select a valid image file.");
+                    return;
                   }
+                  if (file.size > 10 * 1024 * 1024) {
+                    setSecurityFeedback("Profile photo must be 10MB or smaller.");
+                    return;
+                  }
+                  if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+                  setAvatarUrl(URL.createObjectURL(file));
                 }}
               />
               <button

@@ -353,6 +353,18 @@
   .flip-card-container:hover .flip-card-inner {
     transform: rotateY(180deg);
   }
+  .flip-card-container:hover .flip-card-front {
+    pointer-events: none;
+  }
+  .flip-card-container:hover .flip-card-back {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card-inner {
+    transition: none;
+  }
 }
 
 .flip-card-inner.is-flipped {
@@ -381,13 +393,11 @@
   z-index: 1;
 }
 
-.flip-card-inner.is-flipped .flip-card-front,
-.flip-card-container:hover .flip-card-front {
+.flip-card-inner.is-flipped .flip-card-front {
   pointer-events: none;
 }
 
-.flip-card-inner.is-flipped .flip-card-back,
-.flip-card-container:hover .flip-card-back {
+.flip-card-inner.is-flipped .flip-card-back {
   pointer-events: auto;
 }
 

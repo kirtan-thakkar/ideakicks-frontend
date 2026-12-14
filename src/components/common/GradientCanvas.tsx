@@ -247,20 +247,25 @@ export function GradientCanvas({ className = "", variant = "hero" }: GradientCan
     let lastRender = 0;
     const targetFps = 30; // 30 FPS is silky smooth for ambient fluid gradients while saving 50% CPU
     const frameInterval = 1000 / targetFps;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const update = (timestamp: number) => {
+    if (prefersReducedMotion) {
+      resize();
+    } else {
+      const update = (timestamp: number) => {
+        animationFrame = requestAnimationFrame(update);
+        if (!isVisible) return;
+
+        const elapsed = timestamp - lastRender;
+        if (elapsed > frameInterval) {
+          lastRender = timestamp - (elapsed % frameInterval);
+          time += 0.015;
+          program.uniforms.uTime.value = time;
+          renderer.render({ scene: mesh });
+        }
+      };
       animationFrame = requestAnimationFrame(update);
-      if (!isVisible) return;
-
-      const elapsed = timestamp - lastRender;
-      if (elapsed > frameInterval) {
-        lastRender = timestamp - (elapsed % frameInterval);
-        time += 0.015;
-        program.uniforms.uTime.value = time;
-        renderer.render({ scene: mesh });
-      }
-    };
-    animationFrame = requestAnimationFrame(update);
+    }
 
     return () => {
       resizeObserver.disconnect();

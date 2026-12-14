@@ -217,6 +217,15 @@ export function BackCampaign() {
                       setCustomAmount("10");
                     }
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (selectedReward !== "none") {
+                        setSelectedReward("none");
+                        setCustomAmount("10");
+                      }
+                    }
+                  }}
                   className={`text-left bg-white rounded-2xl border-2 p-6 transition-all duration-200 group cursor-pointer ${
                     selectedReward === "none"
                       ? "border-[#6FD179] shadow-sm"
@@ -241,9 +250,6 @@ export function BackCampaign() {
                       onClick={(e) => e.stopPropagation()}
                     >
                       <label className="block text-sm font-bold text-[#082D4D] mb-2">Pledge amount</label>
-                      {paymentError && (
-                  <p className="text-sm text-red-600 mb-4 font-medium">{paymentError}</p>
-                )}
 
                 <div className="flex gap-4">
                         <div className="relative flex-1">
@@ -269,7 +275,7 @@ export function BackCampaign() {
                         </button>
                       </div>
                       {!isAmountValid && customAmount !== "" && (
-                        <p className="text-xs text-red-600 mt-2">Pledge amount must be at least ₹1.</p>
+                        <p role="alert" className="text-xs text-red-600 mt-2">Pledge amount must be at least ₹1.</p>
                       )}
                     </div>
                   )}
@@ -284,6 +290,15 @@ export function BackCampaign() {
                       if (selectedReward !== r.id) {
                         setSelectedReward(r.id);
                         setCustomAmount("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        if (selectedReward !== r.id) {
+                          setSelectedReward(r.id);
+                          setCustomAmount("");
+                        }
                       }
                     }}
                     className={`text-left bg-white rounded-2xl border-2 p-6 transition-all duration-200 group cursor-pointer ${

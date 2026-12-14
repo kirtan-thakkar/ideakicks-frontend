@@ -76,7 +76,7 @@ export function Footer() {
             <div className="mb-6">
               <Logo scale={1.2} color="#FFFFFF" />
             </div>
-            <p className="text-white/50 text-sm leading-relaxed mb-8">
+            <p className="text-white/75 text-sm leading-relaxed mb-8">
               A curated crowdfunding platform for ambitious creators and discerning backers. Every project reviewed by hand.
             </p>
             <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-full bg-white/06 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/12 transition-all duration-200"
+                  className="w-11 h-11 rounded-full bg-white/08 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-all duration-200"
                 >
                   <Icon size={15} />
                 </a>
@@ -110,7 +110,7 @@ export function Footer() {
                     <li key={link.label}>
                       <Link
                         to={link.to}
-                        className="text-sm text-white/55 hover:text-white transition-colors duration-200"
+                        className="text-sm text-white/80 hover:text-white transition-colors duration-200"
                       >
                         {link.label}
                       </Link>
@@ -124,7 +124,7 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-xs text-white/25" style={{ fontFamily: SAT }}>
+          <p className="text-xs text-white/75" style={{ fontFamily: SAT }}>
             © 2026 ideakicks, Unipessoal Lda · Lisbon, Portugal
           </p>
           <div className="flex flex-wrap items-center gap-5">
@@ -140,7 +140,7 @@ export function Footer() {
                 <Link
                   key={item}
                   to={`/legal?tab=${tab}`}
-                  className="text-xs text-white/30 hover:text-white/60 transition-colors duration-200"
+                  className="text-xs text-white/75 hover:text-white transition-colors duration-200"
                   style={{ fontFamily: SAT }}
                 >
                   {item}
