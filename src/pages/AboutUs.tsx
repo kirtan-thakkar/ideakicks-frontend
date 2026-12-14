@@ -497,8 +497,15 @@ export function AboutUs() {
                   onPointerEnter={() => setActiveCardId(m.id)}
                   onPointerLeave={() => setActiveCardId(null)}
                   onClick={() => setActiveCardId((prev) => (prev === m.id ? null : m.id))}
-                  role="region"
-                  aria-label={`${m.name}, ${m.role}. Hover to read story.`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveCardId((prev) => (prev === m.id ? null : m.id));
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${m.name}, ${m.role}. Press Enter or click to read story.`}
                 >
                   <div className={`flip-card-inner ${isFlipped ? "is-flipped" : ""}`}>
                     {/* FRONT FACE */}

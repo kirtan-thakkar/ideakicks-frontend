@@ -11,6 +11,23 @@ export function Login() {
   const [showPass, setShowPass] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    setError("");
+    sessionStorage.setItem("ideakicks_auth", "1");
+    navigate("/dashboard");
+  };
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] flex items-center justify-center py-20 px-4 md:px-6 lg:px-8" style={{ fontFamily: SAT }}>
@@ -36,7 +53,7 @@ export function Login() {
           <div className="flex flex-col gap-3 mb-6">
             <button
               type="button"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => { sessionStorage.setItem("ideakicks_auth", "1"); navigate("/dashboard"); }}
               className="flex items-center justify-center gap-3 h-12 w-full border-2 border-[#0F4C82]/20 rounded-full text-[#082D4D] font-medium hover:border-[#0F4C82] hover:bg-[#0F4C82]/03 transition-all duration-200"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -49,7 +66,7 @@ export function Login() {
             </button>
             <button
               type="button"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => { sessionStorage.setItem("ideakicks_auth", "1"); navigate("/dashboard"); }}
               className="flex items-center justify-center gap-3 h-12 w-full border-2 border-[#0F4C82]/20 rounded-full text-[#082D4D] font-medium hover:border-[#0F4C82] hover:bg-[#0F4C82]/03 transition-all duration-200"
             >
               <svg width="16" height="18" viewBox="0 0 814 1000" fill="#082D4D">
@@ -67,7 +84,12 @@ export function Login() {
           </div>
 
           {/* Form */}
-          <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); navigate("/dashboard"); }}>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+            {error && (
+              <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+                {error}
+              </p>
+            )}
             <div>
               <label className="block text-sm font-bold text-[#082D4D] mb-1.5">Email</label>
               <input

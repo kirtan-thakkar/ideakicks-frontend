@@ -14,15 +14,22 @@ export function Contact() {
     note: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) {
+    setError("");
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.subject.trim()) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+    setError("");
     setSubmitted(true);
   }
 
@@ -78,6 +85,11 @@ export function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
+                {error && (
+                  <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 mb-4">
+                    {error}
+                  </p>
+                )}
                 <div className="grid sm:grid-cols-2 gap-4" style={{ marginBottom: "1rem" }}>
                   <div>
                     <label

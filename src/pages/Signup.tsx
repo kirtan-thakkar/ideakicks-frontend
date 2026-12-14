@@ -11,7 +11,30 @@ export function Signup() {
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const [error, setError] = useState("");
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError("");
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    setError("");
+    sessionStorage.setItem("ideakicks_auth", "1");
+    navigate("/onboarding");
+  };
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] flex items-center justify-center py-20 px-4 md:px-6 lg:px-8" style={{ fontFamily: SAT }}>
@@ -34,7 +57,7 @@ export function Signup() {
           <div className="flex flex-col gap-3 mb-6">
             <button
               type="button"
-              onClick={() => navigate("/onboarding")}
+              onClick={() => { sessionStorage.setItem("ideakicks_auth", "1"); navigate("/onboarding"); }}
               className="flex items-center justify-center gap-3 h-12 w-full border-2 border-[#0F4C82]/20 rounded-full text-[#082D4D] font-medium hover:border-[#0F4C82] hover:bg-[#0F4C82]/03 transition-all duration-200"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -47,7 +70,7 @@ export function Signup() {
             </button>
             <button
               type="button"
-              onClick={() => navigate("/onboarding")}
+              onClick={() => { sessionStorage.setItem("ideakicks_auth", "1"); navigate("/onboarding"); }}
               className="flex items-center justify-center gap-3 h-12 w-full border-2 border-[#0F4C82]/20 rounded-full text-[#082D4D] font-medium hover:border-[#0F4C82] hover:bg-[#0F4C82]/03 transition-all duration-200"
             >
               <svg width="16" height="18" viewBox="0 0 814 1000" fill="#082D4D">
@@ -63,7 +86,12 @@ export function Signup() {
             <div className="flex-1 h-px bg-[#0F4C82]/10" />
           </div>
 
-          <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); navigate("/onboarding"); }}>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+            {error && (
+              <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+                {error}
+              </p>
+            )}
             {[
               { key: "name", label: "Name", type: "text", placeholder: "Alex Johnson" },
               { key: "email", label: "Email", type: "email", placeholder: "you@example.com" },

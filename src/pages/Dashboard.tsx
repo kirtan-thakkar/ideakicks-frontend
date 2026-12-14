@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router";
+import { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   SquaresFour, Bookmark, TrendUp, Heart, Gear,
   ArrowSquareOut, CheckCircle, Clock, Bell,
@@ -512,7 +512,7 @@ function CampaignsPanel() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-6 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
                 {[
                   { label: "Raised", value: c.raised },
                   { label: "Backers", value: c.backers.toLocaleString() },
@@ -543,13 +543,6 @@ function CampaignsPanel() {
                   style={{ fontFamily: SAT }}
                 >
                   View Campaign <ArrowSquareOut size={12} />
-                </Link>
-                <Link
-                  to={`/creator-studio/${c.id}`}
-                  className="flex items-center gap-1.5 h-9 px-5 rounded-full border border-[#082D4D]/15 text-[#082D4D]/60 text-sm hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all"
-                  style={{ fontFamily: SAT }}
-                >
-                  <PencilSimple size={13} /> Edit
                 </Link>
               </div>
             </div>
@@ -655,6 +648,10 @@ const INPUT = "w-full h-11 px-4 rounded-xl border border-[#082D4D]/12 bg-[#FFFFF
 const LABEL = "block text-[0.65rem] tracking-widest uppercase text-[#082D4D]/40 mb-1.5";
 
 function SettingsPanel() {
+  const navigate = useNavigate();
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [securityFeedback, setSecurityFeedback] = useState("");
   const [form, setForm] = useState({
     name: "Alex Johnson",
     username: "alexj",
@@ -694,12 +691,31 @@ function SettingsPanel() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white flex-shrink-0"
+                className="w-16 h-16 rounded-full flex items-center justify-center text-white flex-shrink-0 overflow-hidden"
                 style={{ backgroundColor: "#082D4D", fontFamily: CD, fontSize: "1.375rem", fontWeight: 400 }}
               >
-                {form.name.charAt(0)}
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={form.name} className="w-full h-full object-cover" />
+                ) : (
+                  form.name.charAt(0)
+                )}
               </div>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && file.type.startsWith("image/")) {
+                    setAvatarUrl(URL.createObjectURL(file));
+                  }
+                }}
+              />
               <button
+                type="button"
+                aria-label="Upload profile photo"
+                onClick={() => avatarInputRef.current?.click()}
                 className="absolute bottom-0 right-0 w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#0F4C82] transition-colors"
                 style={{ backgroundColor: "#0F4C82" }}
               >
@@ -826,13 +842,28 @@ function SettingsPanel() {
           <p className="text-xs text-[#082D4D]/40 mt-1" style={{ fontFamily: SAT }}>Keep your account safe.</p>
         </div>
         <div className="px-6 pb-6 pt-4 flex flex-col gap-3">
+          {securityFeedback && (
+            <p role="status" className="text-xs text-[#0F4C82] bg-[#0F4C82]/08 rounded-xl px-3 py-2">
+              {securityFeedback}
+            </p>
+          )}
           <button
+            type="button"
+            onClick={() => {
+              setSecurityFeedback("Password reset link sent to your email.");
+              setTimeout(() => setSecurityFeedback(""), 3500);
+            }}
             className="w-full flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-[#082D4D]/12 text-sm text-[#082D4D]/80 hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all bg-[#FAFBFD]"
             style={{ fontFamily: SAT }}
           >
             Change Password
           </button>
           <button
+            type="button"
+            onClick={() => {
+              setSecurityFeedback("Two-factor authentication setup started. Check your email.");
+              setTimeout(() => setSecurityFeedback(""), 3500);
+            }}
             className="w-full flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-[#082D4D]/12 text-sm text-[#082D4D]/80 hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all bg-[#FAFBFD]"
             style={{ fontFamily: SAT }}
           >
@@ -849,12 +880,24 @@ function SettingsPanel() {
         </div>
         <div className="px-6 pb-6 pt-4 flex flex-col gap-3">
           <button
+            type="button"
+            onClick={() => {
+              sessionStorage.removeItem("ideakicks_auth");
+              navigate("/login");
+            }}
             className="w-full flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-[#082D4D]/15 text-sm text-[#082D4D]/60 hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all"
             style={{ fontFamily: SAT }}
           >
             <SignOut size={13} /> Sign Out
           </button>
           <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+                sessionStorage.removeItem("ideakicks_auth");
+                navigate("/login");
+              }
+            }}
             className="w-full flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-red-200 text-sm text-red-400 hover:border-red-400 hover:text-red-600 transition-all"
             style={{ fontFamily: SAT }}
           >
@@ -931,7 +974,7 @@ export function Dashboard() {
       </div>
 
       {/* ── Navigation Tabs ───────────────────────────────────────────── */}
-      <div className="sticky top-16 z-40 bg-[#FFFFFF]/80 backdrop-blur-xl border-b border-[#082D4D]/08">
+      <div className="sticky top-[68px] z-40 bg-[#FFFFFF]/80 backdrop-blur-xl border-b border-[#082D4D]/08">
         <div className="container-base overflow-x-auto" style={{ scrollbarWidth: "none" }}>
           <div className="flex gap-1 md:gap-4 w-max py-3">
             {NAV_ITEMS.map(({ id, label, icon: Icon, badge }) => (

@@ -288,13 +288,14 @@ export function Waitlist() {
       return;
     }
 
-    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) {
+    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (!phone.trim() || phone.replace(/\D/g, "").length < 8) {
-      toast.error("Please enter a valid phone number (at least 8 digits).");
+    const trimmedPhone = phone.trim();
+    if (!trimmedPhone || !/^[+\d\s\-().]+$/.test(trimmedPhone) || trimmedPhone.replace(/\D/g, "").length < 8) {
+      toast.error("Please enter a valid phone number (digits only, at least 8 digits).");
       return;
     }
 
@@ -302,8 +303,10 @@ export function Waitlist() {
 
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      const existing: WaitlistEntry[] = stored ? JSON.parse(stored) : [];
-      const queueNumber = baseQueue + existing.length + 1;
+      const parsed = stored ? JSON.parse(stored) : null;
+      const existingCount = typeof parsed?.count === "number" ? parsed.count : 0;
+      const nextCount = existingCount + 1;
+      const queueNumber = baseQueue + nextCount;
 
       const projectName = role === "backer" 
         ? (selectedProjectId === "all" ? "All 4 Projects (Ecosystem Backer)" : selectedProjObj?.shortName || "Curated Projects")
@@ -312,7 +315,7 @@ export function Waitlist() {
       const newEntry: WaitlistEntry = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        phone: phone.trim(),
+        phone: trimmedPhone,
         role,
         selectedProject: role === "backer" ? selectedProjectId : undefined,
         projectName,
@@ -321,8 +324,7 @@ export function Waitlist() {
         queueNumber,
       };
 
-      const updated = [newEntry, ...existing];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ submitted: true, count: nextCount }));
 
       // Trigger Confetti Celebration
       try {
@@ -951,8 +953,13 @@ export function Waitlist() {
       {/* ── PROJECT SPECS MODAL (With "Got You Convinced" CTA) ──────────── */}
       {activeModalProject && (
         <div 
+          role="dialog"
+          aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setActiveModalProject(null)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setActiveModalProject(null);
+          }}
         >
           <div 
             className="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl border border-[#E8EBEE] max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
@@ -970,8 +977,9 @@ export function Waitlist() {
               <div className="absolute top-4 right-4 z-10">
                 <button
                   type="button"
+                  aria-label="Close modal"
                   onClick={() => setActiveModalProject(null)}
-                  className="w-8 h-8 rounded-full bg-white/90 backdrop-blur-md border border-white hover:bg-white flex items-center justify-center text-[#082D4D] cursor-pointer transition-colors shadow-sm"
+                  className="w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-white hover:bg-white flex items-center justify-center text-[#082D4D] cursor-pointer transition-colors shadow-sm"
                 >
                   <X size={16} weight="bold" />
                 </button>

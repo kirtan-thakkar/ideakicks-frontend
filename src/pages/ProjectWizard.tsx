@@ -143,15 +143,28 @@ function EstimatedDeliveryPicker({
 
 type Step = 1 | 2 | 3 | 4;
 
+const WIZARD_STORAGE_KEY = "ideakicks_wizard_v1";
+
 export function ProjectWizard() {
-  const [step, setStep] = useState<Step>(1);
-  const [isVerifyingId, setIsVerifyingId] = useState(false);
+  const [step, setStep] = useState<Step>(() => {
+    try {
+      const saved = sessionStorage.getItem(WIZARD_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.step >= 1 && parsed.step <= 4) return parsed.step as Step;
+      }
+    } catch { /* ignore */ }
+    return 1;
+  });
   const [isLinkingBank, setIsLinkingBank] = useState(false);
   const [isLinkingStripe, setIsLinkingStripe] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isLaunched, setIsLaunched] = useState(false);
+  const [idError, setIdError] = useState("");
+  const [stepError, setStepError] = useState("");
+  const idInputRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({
+  const defaultForm = {
     // Step 1: Plan & Setup
     is18Plus: false,
     resideSupportedCountry: false,
@@ -175,7 +188,24 @@ export function ProjectWizard() {
 
     // Step 3: Review & Submit
     stripeLinked: false,
+  };
+
+  const [form, setForm] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(WIZARD_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.form) return { ...defaultForm, ...parsed.form };
+      }
+    } catch { /* ignore */ }
+    return defaultForm;
   });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(WIZARD_STORAGE_KEY, JSON.stringify({ step, form }));
+    } catch { /* ignore */ }
+  }, [step, form]);
 
   const set = (k: string) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -206,13 +236,20 @@ export function ProjectWizard() {
   const nextStep = () => setStep((s) => (s + 1) as Step);
   const prevStep = () => setStep((s) => (s - 1) as Step);
 
-  const handleSimulateIdUpload = () => {
-    if (form.idUploaded) return;
-    setIsVerifyingId(true);
-    setTimeout(() => {
-      setIsVerifyingId(false);
-      setForm((f) => ({ ...f, idUploaded: true }));
-    }, 1200);
+  const handleIdFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isValidType = file.type.startsWith("image/") || file.type === "application/pdf";
+    if (!isValidType) {
+      setIdError("Please upload an image or PDF file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setIdError("File must be 10MB or smaller.");
+      return;
+    }
+    setIdError("");
+    setForm((f) => ({ ...f, idUploaded: true }));
   };
 
   const handleSimulateBankLink = () => {
@@ -297,9 +334,23 @@ export function ProjectWizard() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              setStepError("");
+              if (step === 1 && (!form.legalName.trim() || !form.email.trim())) {
+                setStepError("Please enter your legal name and email.");
+                return;
+              }
+              if (step === 2 && (!form.projectTitle.trim() || !form.description.trim())) {
+                setStepError("Please enter a project title and description.");
+                return;
+              }
               if (step < 4) nextStep();
             }}
           >
+            {stepError && (
+              <p role="alert" className="mb-6 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+                {stepError}
+              </p>
+            )}
             {/* ── STEP 1: PLAN & SET UP ────────────────────────────────────── */}
             {step === 1 && (
               <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
@@ -372,21 +423,27 @@ export function ProjectWizard() {
                     <div className="border border-[#082D4D]/08 rounded-xl p-5 flex items-center justify-between bg-[#FFFFFF]/30">
                       <div className="space-y-1">
                         <p className="text-sm font-normal text-[#082D4D]">Government-issued ID</p>
-                        <p className="text-xs text-[#082D4D]/50">Required to verify age and residence.</p>
+                        <p className="text-xs text-[#082D4D]/50">Required to verify age and residence (image or PDF, max 10MB).</p>
+                        {idError && <p className="text-xs text-red-600">{idError}</p>}
                       </div>
+                      <input
+                        ref={idInputRef}
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={handleIdFileChange}
+                        className="hidden"
+                      />
                       <button
                         type="button"
-                        onClick={handleSimulateIdUpload}
-                        disabled={isVerifyingId || form.idUploaded}
+                        onClick={() => idInputRef.current?.click()}
+                        disabled={form.idUploaded}
                         className={`h-9 px-4 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
                           form.idUploaded 
                             ? "bg-[#6FD179]/15 text-[#6FD179]" 
                             : "bg-[#082D4D] text-white hover:bg-[#0F4C82]"
                         }`}
                       >
-                        {isVerifyingId ? (
-                          "Verifying..."
-                        ) : form.idUploaded ? (
+                        {form.idUploaded ? (
                           <>Verified <Check size={12} /></>
                         ) : (
                           "Upload ID"
@@ -555,13 +612,15 @@ export function ProjectWizard() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[0.6875rem] font-normal text-[#082D4D]/75 mb-1.5">Pledge Price (USD)</label>
+                          <label className="block text-[0.6875rem] font-normal text-[#082D4D]/75 mb-1.5">Pledge Price (INR)</label>
                           <input 
                             type="number" 
+                            min="1"
+                            max="100000000"
                             value={reward.price} 
                             onChange={(e) => updateReward(reward.id, "price", e.target.value)} 
                             required 
-                            placeholder="e.g. 99" 
+                            placeholder="e.g. 999" 
                             className={INPUT} 
                           />
                         </div>
@@ -594,9 +653,11 @@ export function ProjectWizard() {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[0.6875rem] font-normal text-[#082D4D]/75 mb-1.5">Shipping Cost (USD)</label>
+                          <label className="block text-[0.6875rem] font-normal text-[#082D4D]/75 mb-1.5">Shipping Cost (INR)</label>
                           <input 
                             type="number" 
+                            min="0"
+                            max="100000"
                             value={reward.shippingCost} 
                             onChange={(e) => updateReward(reward.id, "shippingCost", e.target.value)} 
                             placeholder="0" 
@@ -610,13 +671,15 @@ export function ProjectWizard() {
 
                 {/* Funding Goal */}
                 <div className="border-t border-[#082D4D]/08 pt-6 mt-6">
-                  <label className={LABEL}>Funding Goal (USD)</label>
+                  <label className={LABEL}>Funding Goal (INR)</label>
                   <input 
                     type="number" 
+                    min="1"
+                    max="100000000"
                     value={form.goal} 
                     onChange={set("goal")} 
                     required 
-                    placeholder="e.g. 25000" 
+                    placeholder="e.g. 250000" 
                     className={INPUT} 
                   />
                   <div className="flex gap-3 items-center bg-amber-50/80 text-amber-900 border border-amber-200 rounded-xl p-3 px-4 mt-4 text-[0.8125rem]">
@@ -655,7 +718,7 @@ export function ProjectWizard() {
                     </div>
                     <div>
                       <span className="block text-xs text-[#082D4D]/40 uppercase tracking-wide font-medium">Funding Goal</span>
-                      <strong className="text-[#082D4D]">${Number(form.goal).toLocaleString() || "0"} USD</strong>
+                      <strong className="text-[#082D4D]">₹{Number(form.goal).toLocaleString() || "0"} INR</strong>
                     </div>
                     <div>
                       <span className="block text-xs text-[#082D4D]/40 uppercase tracking-wide font-medium">Rewards Count</span>
@@ -739,10 +802,17 @@ export function ProjectWizard() {
                       Click the activation button below to switch your project from private draft status directly onto the ideakicks campaign directory!
                     </p>
 
+                    {(!form.idUploaded || !form.bankLinked || !form.stripeLinked) && (
+                      <p role="alert" className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+                        Please complete ID verification, bank linking, and Stripe payout setup before launching.
+                      </p>
+                    )}
+
                     <button
                       type="button"
+                      disabled={!form.idUploaded || !form.bankLinked || !form.stripeLinked}
                       onClick={() => setIsLaunched(true)}
-                      className="h-14 w-full sm:w-auto px-12 bg-[#6FD179] text-white font-bold rounded-full hover:bg-[#5bc468] transition-all hover:shadow-lg text-base shadow-[0_4px_16px_rgba(111,209,121,0.3)] flex items-center justify-center gap-2 mx-auto"
+                      className="h-14 w-full sm:w-auto px-12 bg-[#6FD179] text-white font-bold rounded-full hover:bg-[#5bc468] transition-all hover:shadow-lg text-base shadow-[0_4px_16px_rgba(111,209,121,0.3)] flex items-center justify-center gap-2 mx-auto disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       I'm ready to launch <ArrowRight size={18} />
                     </button>
@@ -761,7 +831,7 @@ export function ProjectWizard() {
                       </div>
                       <div className="bg-white border border-[#6FD179]/30 rounded-xl px-5 py-3 text-center min-w-[120px]">
                         <span className="block text-[0.625rem] text-[#082D4D]/50 uppercase tracking-widest font-bold">Goal</span>
-                        <strong className="text-lg text-[#082D4D]">${Number(form.goal).toLocaleString()}</strong>
+                        <strong className="text-lg text-[#082D4D]">₹{Number(form.goal).toLocaleString()}</strong>
                       </div>
                     </div>
                   </div>

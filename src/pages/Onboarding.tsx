@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, Check, Lightbulb, Users, GraduationCap, Wrench } from "@phosphor-icons/react";
@@ -76,6 +76,24 @@ export function Onboarding() {
   const [role, setRole] = useState<Role | null>(null);
   const [interests, setInterests] = useState<string[]>([]);
   const [profile, setProfile] = useState({ name: "", username: "", bio: "" });
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("Please select a valid image file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setAvatarError("Image must be 10MB or smaller.");
+      return;
+    }
+    setAvatarError("");
+    setAvatarUrl(URL.createObjectURL(file));
+  }
 
   function next() {
     setDirection(1);
@@ -247,17 +265,35 @@ export function Onboarding() {
                 </h1>
                 <p className="text-[#082D4D]/60 mb-8">Help the community know who you are.</p>
 
-                {/* Avatar placeholder */}
+                {/* Avatar */}
                 <div className="flex items-center gap-4 mb-8">
                   <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center text-white flex-shrink-0"
+                    className="w-16 h-16 rounded-full flex items-center justify-center text-white flex-shrink-0 overflow-hidden"
                     style={{ backgroundColor: "#0F4C82", fontFamily: CD, fontSize: "1.25rem", fontWeight: 500 }}
                   >
-                    {profile.name ? profile.name.charAt(0).toUpperCase() : "?"}
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                    ) : (
+                      profile.name.trim() ? profile.name.trim().charAt(0).toUpperCase() : "?"
+                    )}
                   </div>
                   <div>
                     <p className="text-sm text-[#082D4D]/70">Profile photo</p>
-                    <button className="text-sm text-[#0F4C82] hover:underline">Upload photo</button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="text-sm text-[#0F4C82] hover:underline"
+                    >
+                      {avatarUrl ? "Change photo" : "Upload photo"}
+                    </button>
+                    {avatarError && <p className="text-xs text-red-600 mt-1">{avatarError}</p>}
                   </div>
                 </div>
 
@@ -307,7 +343,7 @@ export function Onboarding() {
                   </button>
                   <button
                     onClick={next}
-                    disabled={!profile.name || !profile.username}
+                    disabled={!profile.name.trim() || !profile.username.trim()}
                     className="flex-1 h-13 flex items-center justify-center gap-2 bg-[#0F4C82] text-white rounded-full transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#082D4D]"
                     style={{ height: "52px" }}
                   >
