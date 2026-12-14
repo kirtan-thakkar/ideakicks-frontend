@@ -214,6 +214,7 @@ export function GradientCanvas({ className = "", variant = "hero" }: GradientCan
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       renderer.setSize(w, h);
+      renderer.render({ scene: mesh });
     };
 
     const resizeObserver = new ResizeObserver(() => {

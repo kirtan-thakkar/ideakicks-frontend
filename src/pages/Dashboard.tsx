@@ -143,19 +143,26 @@ function OverviewPanel({ setTab }: { setTab: (t: Tab) => void }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {STATS.map((s) => (
-          <div key={s.label} className="bg-[#FFFFFF] rounded-2xl border border-[#082D4D]/08 p-5 lg:p-6">
-            <div
-              className="w-8 h-8 rounded-xl flex items-center justify-center mb-4"
-              style={{ backgroundColor: "rgba(111,209,121,0.12)" }}
-            >
-              <s.icon size={15} style={{ color: "#6FD179" }} />
+          <div
+            key={s.label}
+            className="bg-white rounded-2xl border border-[#082D4D]/08 p-5 shadow-[0_2px_10px_rgba(8,45,77,0.03)] hover:border-[#082D4D]/15 hover:shadow-[0_6px_20px_rgba(8,45,77,0.06)] transition-all"
+          >
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#082D4D]/55 truncate" style={{ fontFamily: SAT }}>
+                {s.label}
+              </p>
+              <div
+                className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ backgroundColor: "rgba(111,209,121,0.12)" }}
+              >
+                <s.icon size={15} style={{ color: "#6FD179" }} />
+              </div>
             </div>
-            <p className="text-[#082D4D] leading-none mb-1" style={{ fontFamily: CD, fontSize: "2rem", fontWeight: 400 }}>
+            <p className="text-[#082D4D] leading-none tracking-tight" style={{ fontFamily: CD, fontSize: "2rem", fontWeight: 400 }}>
               {s.value}
             </p>
-            <p className="text-xs text-[#082D4D]/45" style={{ fontFamily: SAT }}>{s.label}</p>
           </div>
         ))}
       </div>
@@ -495,11 +502,11 @@ function CampaignsPanel() {
       {MY_CAMPAIGNS.map((c) => (
         <div key={c.id} className={CARD}>
           <div className="flex flex-col sm:flex-row">
-            <div className="sm:w-44 h-44 sm:h-auto flex-shrink-0 overflow-hidden bg-[#082D4D]/05">
-              <ImageWithFallback src={c.image} alt={c.title} className="w-full h-full object-contain" />
+            <div className="sm:w-56 aspect-[16/10] sm:aspect-auto flex-shrink-0 overflow-hidden bg-[#082D4D]/05">
+              <ImageWithFallback src={c.image} alt={c.title} className="w-full h-full object-cover" />
             </div>
-            <div className="flex-1 p-6 lg:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div className="flex-1 p-6 lg:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <h3 className="text-[#082D4D]" style={{ fontFamily: CD, fontSize: "1.375rem", fontWeight: 400 }}>
                   {c.title}
                 </h3>
@@ -512,17 +519,17 @@ function CampaignsPanel() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                 {[
                   { label: "Raised", value: c.raised },
                   { label: "Backers", value: c.backers.toLocaleString() },
                   { label: "Days Left", value: String(c.daysLeft) },
                 ].map((stat) => (
-                  <div key={stat.label}>
-                    <p className="text-[#082D4D] leading-none mb-1" style={{ fontFamily: CD, fontSize: "1.5rem", fontWeight: 400 }}>
+                  <div key={stat.label} className="rounded-xl bg-[#FAFBFD] border border-[#082D4D]/06 px-4 py-3">
+                    <p className="text-[0.6875rem] uppercase tracking-wider text-[#082D4D]/55 font-medium mb-1" style={{ fontFamily: SAT }}>{stat.label}</p>
+                    <p className="text-[#082D4D] leading-none" style={{ fontFamily: CD, fontSize: "1.375rem", fontWeight: 400 }}>
                       {stat.value}
                     </p>
-                    <p className="text-xs text-[#082D4D]/45" style={{ fontFamily: SAT }}>{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -544,15 +551,22 @@ function CampaignsPanel() {
                 >
                   View Campaign <ArrowSquareOut size={12} />
                 </Link>
+                <Link
+                  to={`/creator-studio/${c.id}`}
+                  className="flex items-center gap-1.5 h-9 px-5 rounded-full border border-[#082D4D]/15 text-[#082D4D]/60 text-sm hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all"
+                  style={{ fontFamily: SAT }}
+                >
+                  <PencilSimple size={13} /> Edit
+                </Link>
               </div>
             </div>
           </div>
         </div>
       ))}
 
-      <div
-        className="flex flex-col items-center justify-center p-12 rounded-2xl border border-dashed border-[#082D4D]/15 text-center hover:border-[#082D4D]/30 transition-colors cursor-pointer group"
-        onClick={() => window.location.href = "/start"}
+      <Link
+        to="/start"
+        className="flex flex-col items-center justify-center p-12 rounded-2xl border border-dashed border-[#082D4D]/15 text-center hover:border-[#082D4D]/30 transition-colors group"
       >
         <div
           className="w-12 h-12 rounded-full flex items-center justify-center mb-4 group-hover:bg-[#082D4D]/10 transition-colors"
@@ -566,7 +580,7 @@ function CampaignsPanel() {
         <p className="text-xs text-[#082D4D]/45 mt-1" style={{ fontFamily: SAT }}>
           5-minute application, reviewed within 48 hours
         </p>
-      </div>
+      </Link>
     </div>
   );
 }
@@ -857,17 +871,6 @@ function SettingsPanel() {
             style={{ fontFamily: SAT }}
           >
             Change Password
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSecurityFeedback("Two-factor authentication setup started. Check your email.");
-              setTimeout(() => setSecurityFeedback(""), 3500);
-            }}
-            className="w-full flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-[#082D4D]/12 text-sm text-[#082D4D]/80 hover:border-[#082D4D]/30 hover:text-[#082D4D] transition-all bg-[#FAFBFD]"
-            style={{ fontFamily: SAT }}
-          >
-            Enable 2FA
           </button>
         </div>
       </div>

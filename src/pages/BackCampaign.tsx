@@ -443,8 +443,8 @@ export function BackCampaign() {
                   setPaymentError("Please enter a valid expiry date in MM/YY format.");
                   return;
                 }
-                if (!/^\d{3,4}$/.test(form.cvv.trim())) {
-                  setPaymentError("Please enter a valid 3 or 4 digit CVV.");
+                if (!/^\d{3}$/.test(form.cvv.trim())) {
+                  setPaymentError("Please enter a valid 3 digit CVV.");
                   return;
                 }
                 if (!form.name.trim()) {
@@ -517,7 +517,7 @@ export function BackCampaign() {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <input required type="text" value={form.expiry} onChange={set("expiry")} placeholder="MM/YY" className="w-full h-12 px-4 rounded-xl border border-[#0F4C82]/20 bg-white focus:border-[#0F4C82] outline-none transition-colors" />
-                        <input required type="text" value={form.cvv} onChange={set("cvv")} placeholder="CVC" className="w-full h-12 px-4 rounded-xl border border-[#0F4C82]/20 bg-white focus:border-[#0F4C82] outline-none transition-colors" />
+                        <input required type="text" inputMode="numeric" maxLength={3} value={form.cvv} onChange={(e) => setForm((f) => ({ ...f, cvv: e.target.value.replace(/\D/g, "").slice(0, 3) }))} placeholder="CVC" className="w-full h-12 px-4 rounded-xl border border-[#0F4C82]/20 bg-white focus:border-[#0F4C82] outline-none transition-colors" />
                       </div>
                     </div>
                     

@@ -25,6 +25,7 @@ const ForgotPassword = lazy(() => import("../pages/ForgotPassword").then(m => ({
 const Onboarding = lazy(() => import("../pages/Onboarding").then(m => ({ default: m.Onboarding })));
 const Legal = lazy(() => import("../pages/Legal").then(m => ({ default: m.Legal })));
 const ProjectWizard = lazy(() => import("../pages/ProjectWizard").then(m => ({ default: m.ProjectWizard })));
+const CreatorStudio = lazy(() => import("../pages/CreatorStudio").then(m => ({ default: m.CreatorStudio })));
 const Waitlist = lazy(() => import("../pages/Waitlist").then(m => ({ default: m.Waitlist })));
 
 import { Toaster } from "sonner";
@@ -32,8 +33,8 @@ import { ScrollToTop } from "../components/common/ScrollToTop";
 import { CharacterCursor } from "../components/common/CharacterCursor";
 
 const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application"];
-const NO_HEADER: string[] = ["/onboarding"];
-const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/dashboard", "/campaign", "/waitlist"];
+const NO_HEADER: string[] = ["/creator-studio", "/onboarding"];
+const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/creator-studio", "/dashboard", "/campaign", "/waitlist"];
 
 function PageFallback() {
   return <div className="min-h-screen bg-white" />;
@@ -98,7 +99,8 @@ function AppLayout() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/creator-studio/:id" element={<CreatorStudio />} />
           <Route path="/campaign/:id" element={<Campaign />} />
           <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
           <Route path="/campaign/:id/back" element={<BackCampaign />} />

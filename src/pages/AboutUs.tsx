@@ -368,11 +368,6 @@ export function AboutUs() {
                    
                    {/* ideakicks Side */}
                    <div className="md:pl-12 relative">
-                     {/* Hover effect line */}
-                     <div className="hidden md:block absolute left-0 top-0 bottom-0 w-px bg-[#6FD179]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                     {/* Glowing Dot */}
-                     <div className="hidden md:block absolute -left-[5px] top-2 h-2.5 w-2.5 rounded-full bg-[#6FD179] opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-[0_0_10px_rgba(111,209,121,0.5)] z-10" />
-                     
                      <div className="md:hidden text-xs font-bold text-[#6FD179] uppercase tracking-widest mb-3 flex items-center gap-2">
                        <img src="/ideakicks-wordmark.svg" alt="ideakicks" className="h-3 opacity-80" />
                        <span className="translate-y-[3px]">Approach</span>
@@ -452,24 +447,28 @@ export function AboutUs() {
 
           {/* Vision */}
           <div className="relative">
-            {/* Avari Soaring Silhouette Ambient Accent */}
-            <div 
-              className="absolute right-0 top-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 lg:w-72 lg:h-72 opacity-15 pointer-events-none select-none transition-opacity duration-500 hover:opacity-25 hidden sm:block"
-              aria-hidden="true"
-            >
-              <img src="/characters/eagle.svg" alt="" className="w-full h-full object-contain filter drop-shadow-[0_0_50px_rgba(111,209,121,0.2)] -rotate-6" />
-            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-8 lg:gap-12">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="h-px bg-[#6FD179] w-8 md:w-12" />
+                  <h2 className="text-xs md:text-sm font-bold tracking-widest uppercase text-[#6FD179]">Our Vision</h2>
+                </div>
+                <h3 className="text-4xl sm:text-5xl md:text-6xl font-medium text-white mb-8 leading-[1.1] relative z-10" style={{ fontFamily: CD }}>
+                  A global renaissance of tangible craft.
+                </h3>
+                <p className="text-white/70 text-lg md:text-2xl leading-relaxed max-w-3xl font-light relative z-10">
+                  A future where craftsmanship, sustainable technology, and purposeful design triumph over disposable consumerism and algorithmic hype. We envision a world where anyone with a viable prototype can bring it to production.
+                </p>
+              </div>
 
-            <div className="flex items-center gap-4 mb-8">
-              <div className="h-px bg-[#6FD179] w-8 md:w-12" />
-              <h2 className="text-xs md:text-sm font-bold tracking-widest uppercase text-[#6FD179]">Our Vision</h2>
+              {/* Avari Soaring Silhouette Accent */}
+              <div 
+                className="shrink-0 w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 opacity-25 pointer-events-none select-none transition-opacity duration-500 hover:opacity-40"
+                aria-hidden="true"
+              >
+                <img src="/characters/eagle.svg" alt="" className="w-full h-full object-contain filter drop-shadow-[0_0_50px_rgba(111,209,121,0.2)] -rotate-6" />
+              </div>
             </div>
-            <h3 className="text-4xl sm:text-5xl md:text-6xl font-medium text-white mb-8 leading-[1.1] relative z-10" style={{ fontFamily: CD }}>
-              A global renaissance of tangible craft.
-            </h3>
-            <p className="text-white/70 text-lg md:text-2xl leading-relaxed max-w-3xl font-light relative z-10">
-              A future where craftsmanship, sustainable technology, and purposeful design triumph over disposable consumerism and algorithmic hype. We envision a world where anyone with a viable prototype can bring it to production.
-            </p>
           </div>
 
         </div>
