@@ -23,7 +23,6 @@ const NAV = [
   {
     heading: "Company",
     links: [
-      { label: "Join Waitlist", to: "/waitlist" },
       { label: "About Us", to: "/about" },
       { label: "Pricing", to: "/pricing" },
       { label: "Success Stories", to: "/success-stories" },

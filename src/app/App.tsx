@@ -26,7 +26,6 @@ const Onboarding = lazy(() => import("../pages/Onboarding").then(m => ({ default
 const Legal = lazy(() => import("../pages/Legal").then(m => ({ default: m.Legal })));
 const ProjectWizard = lazy(() => import("../pages/ProjectWizard").then(m => ({ default: m.ProjectWizard })));
 const CreatorStudio = lazy(() => import("../pages/CreatorStudio").then(m => ({ default: m.CreatorStudio })));
-const Waitlist = lazy(() => import("../pages/Waitlist").then(m => ({ default: m.Waitlist })));
 
 import { Toaster } from "sonner";
 import { ScrollToTop } from "../components/common/ScrollToTop";
@@ -34,7 +33,7 @@ import { CharacterCursor } from "../components/common/CharacterCursor";
 
 const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application"];
 const NO_HEADER: string[] = ["/creator-studio", "/onboarding"];
-const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/creator-studio", "/dashboard", "/campaign", "/waitlist"];
+const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/creator-studio", "/dashboard", "/campaign"];
 
 function PageFallback() {
   return <div className="min-h-screen bg-white" />;
@@ -75,7 +74,6 @@ function AppLayout() {
       void import("../pages/AboutUs");
       void import("../pages/HowItWorks");
       void import("../pages/Pricing");
-      void import("../pages/Waitlist");
       void import("../pages/Login");
     };
     const id = window.setTimeout(prefetch, 800);
@@ -119,7 +117,6 @@ function AppLayout() {
             <Route path="/success-stories" element={<SuccessStories />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/legal" element={<Legal />} />
-            <Route path="/waitlist" element={<Waitlist />} />
             <Route path="/blog" element={<Navigate to="/explore" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
