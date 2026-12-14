@@ -67,7 +67,15 @@ export function FooterCharacters() {
                   : `rotate(${char.rotationDeg}deg) translateY(${char.yOffsetPx}px)`,
               }}
               onClick={() => handleCardClick(char.id)}
-              role="region"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleCardClick(char.id);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isFlipped}
               aria-label={`${char.name} - ${char.title}. Hover or tap to flip.`}
             >
               <div className={`flip-card-inner rounded-3xl ${isFlipped ? "is-flipped" : ""}`}>

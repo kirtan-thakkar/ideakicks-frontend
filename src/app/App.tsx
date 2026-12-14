@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router";
+import { lazy, Suspense, ReactNode, useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation, Navigate, Link } from "react-router";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { GlobalCTA } from "../components/common/GlobalCTA";
@@ -25,7 +25,6 @@ const ForgotPassword = lazy(() => import("../pages/ForgotPassword").then(m => ({
 const Onboarding = lazy(() => import("../pages/Onboarding").then(m => ({ default: m.Onboarding })));
 const Legal = lazy(() => import("../pages/Legal").then(m => ({ default: m.Legal })));
 const ProjectWizard = lazy(() => import("../pages/ProjectWizard").then(m => ({ default: m.ProjectWizard })));
-const CreatorStudio = lazy(() => import("../pages/CreatorStudio").then(m => ({ default: m.CreatorStudio })));
 const Waitlist = lazy(() => import("../pages/Waitlist").then(m => ({ default: m.Waitlist })));
 
 import { Toaster } from "sonner";
@@ -33,17 +32,56 @@ import { ScrollToTop } from "../components/common/ScrollToTop";
 import { CharacterCursor } from "../components/common/CharacterCursor";
 
 const NO_FOOTER = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application"];
-const NO_HEADER = ["/creator-studio"];
-const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/creator-studio", "/dashboard", "/campaign", "/waitlist"];
+const NO_HEADER: string[] = ["/onboarding"];
+const NO_CTA = ["/login", "/signup", "/forgot-password", "/onboarding", "/start/application", "/dashboard", "/campaign", "/waitlist"];
 
 function PageFallback() {
   return <div className="min-h-screen bg-white" />;
 }
 
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  if (!sessionStorage.getItem("ideakicks_auth")) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
+function NotFound() {
+  return (
+    <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 py-24 text-center bg-white">
+      <p className="text-sm font-semibold uppercase tracking-widest text-[#082D4D]/60 mb-3">404</p>
+      <h1 className="text-4xl sm:text-5xl font-semibold text-[#082D4D] mb-4">Page not found</h1>
+      <p className="text-base text-[#082D4D]/70 max-w-md mb-8">
+        The page you are looking for doesn&apos;t exist or has been moved.
+      </p>
+      <Link
+        to="/"
+        className="inline-flex items-center justify-center rounded-full bg-[#082D4D] px-6 py-3 text-sm font-medium text-white hover:bg-[#082D4D]/90 transition-colors"
+      >
+        Back to home
+      </Link>
+    </div>
+  );
+}
+
 function AppLayout() {
   const { pathname } = useLocation();
+  useEffect(() => {
+    const prefetch = () => {
+      void import("../pages/Explore");
+      void import("../pages/Campaign");
+      void import("../pages/StartProject");
+      void import("../pages/AboutUs");
+      void import("../pages/HowItWorks");
+      void import("../pages/Pricing");
+      void import("../pages/Waitlist");
+      void import("../pages/Login");
+    };
+    const id = window.setTimeout(prefetch, 800);
+    return () => window.clearTimeout(id);
+  }, []);
   const hideFooter = NO_FOOTER.includes(pathname) || pathname.endsWith("/back") || NO_HEADER.some(path => pathname.startsWith(path));
-  const hideHeader = NO_HEADER.some(path => pathname.startsWith(path));
+  const hideHeader = NO_HEADER.some(path => pathname.startsWith(path)) || pathname.endsWith("/back");
   const hideCTA = NO_CTA.some(path => pathname.startsWith(path));
   
   return (
@@ -59,9 +97,8 @@ function AppLayout() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/creator-studio/:id" element={<CreatorStudio />} />
+          <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/campaign/:id" element={<Campaign />} />
           <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
           <Route path="/campaign/:id/back" element={<BackCampaign />} />
@@ -81,7 +118,7 @@ function AppLayout() {
           <Route path="/legal" element={<Legal />} />
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/blog" element={<Navigate to="/explore" replace />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
       {!hideCTA && <GlobalCTA />}

@@ -46,10 +46,12 @@ export function Header() {
   const [glassProgress, setGlassProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const searchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const solutionsRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -94,6 +96,7 @@ export function Header() {
     setMobileOpen(false);
     setSearchOpen(false);
     setProfileOpen(false);
+    setSolutionsOpen(false);
   }, [location.pathname]);
 
   // Click outside and escape key handling
@@ -105,6 +108,9 @@ export function Header() {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
         setSearchOpen(false);
       }
+      if (solutionsRef.current && !solutionsRef.current.contains(event.target as Node)) {
+        setSolutionsOpen(false);
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -112,6 +118,7 @@ export function Header() {
         setProfileOpen(false);
         setSearchOpen(false);
         setMobileOpen(false);
+        setSolutionsOpen(false);
       }
     };
 
@@ -161,6 +168,12 @@ export function Header() {
         boxShadow: shadowStyle,
       }}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-[#082D4D] focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <div className="relative flex h-[68px] items-center justify-between gap-4 container-base">
         {/* Left: Logo */}
         <Link
@@ -177,8 +190,11 @@ export function Header() {
             if (link.isDropdown) {
               const isActive = link.items!.some((item) => isLinkActive(item.href, location.pathname));
               return (
-                <div key={link.label} className="relative group py-1">
+                <div key={link.label} ref={solutionsRef} className="relative group py-1">
                   <button
+                    type="button"
+                    aria-expanded={solutionsOpen}
+                    onClick={() => setSolutionsOpen((prev) => !prev)}
                     className={`relative flex items-center gap-1 text-[0.875rem] xl:text-[0.9375rem] transition-colors duration-200 whitespace-nowrap ${
                       isActive
                         ? "font-semibold text-[#0F4C82]"
@@ -186,12 +202,16 @@ export function Header() {
                     }`}
                   >
                     {link.label}
-                    <CaretDown size={14} className="transition-transform duration-200 group-hover:rotate-180" />
+                    <CaretDown size={14} className={`transition-transform duration-200 group-hover:rotate-180 ${solutionsOpen ? "rotate-180" : ""}`} />
                     {isActive && (
                       <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#6FD179] rounded-full" />
                     )}
                   </button>
-                  <div className="absolute top-full pt-4 left-1/2 -translate-x-1/2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 z-50">
+                  <div className={`absolute top-full pt-4 left-1/2 -translate-x-1/2 transition-all duration-200 z-50 ${
+                    solutionsOpen
+                      ? "opacity-100 translate-y-0 pointer-events-auto"
+                      : "opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto"
+                  }`}>
                     <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(8,45,77,0.12)] border border-[#082D4D]/08 py-2 w-48 flex flex-col font-sans relative">
                       {link.items!.map((item) => {
                         const itemActive = isLinkActive(item.href, location.pathname);
@@ -199,6 +219,7 @@ export function Header() {
                           <Link
                             key={item.href}
                             to={item.href}
+                            onClick={() => setSolutionsOpen(false)}
                             className={`px-4 py-2.5 text-sm transition-colors text-left ${
                               itemActive 
                                 ? "font-semibold text-[#0F4C82] bg-[#082D4D]/04" 
@@ -325,7 +346,7 @@ export function Header() {
 
           {/* Mobile Menu Hamburger Button */}
           <button
-            className="lg:hidden w-9 h-9 flex items-center justify-center text-[#082D4D]/75 hover:text-[#082D4D] rounded-full hover:bg-[#082D4D]/04"
+            className="lg:hidden w-11 h-11 flex items-center justify-center text-[#082D4D]/75 hover:text-[#082D4D] rounded-full hover:bg-[#082D4D]/04"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
@@ -336,7 +357,7 @@ export function Header() {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="flex flex-col border-t border-[#082D4D]/08 bg-white/95 px-6 pb-8 pt-4 backdrop-blur-2xl lg:hidden shadow-xl">
+        <div className="flex flex-col max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#082D4D]/08 bg-white/95 px-6 pb-8 pt-4 backdrop-blur-2xl lg:hidden shadow-xl">
           {/* Mobile search bar */}
           <div className="mb-4 flex items-center gap-2 rounded-full bg-[#082D4D]/06 px-4 py-2.5">
             <MagnifyingGlass size={18} className="text-[#082D4D]/50 flex-shrink-0" />

@@ -33,10 +33,10 @@ const NAV = [
 ];
 
 const SOCIAL = [
-  { icon: TwitterLogo, label: "Twitter", href: "#" },
-  { icon: InstagramLogo, label: "Instagram", href: "#" },
-  { icon: LinkedinLogo, label: "LinkedIn", href: "#" },
-  { icon: YoutubeLogo, label: "YouTube", href: "#" },
+  { icon: TwitterLogo, label: "Twitter", href: "https://x.com/ideakicks" },
+  { icon: InstagramLogo, label: "Instagram", href: "https://instagram.com/ideakicks" },
+  { icon: LinkedinLogo, label: "LinkedIn", href: "https://linkedin.com/company/ideakicks" },
+  { icon: YoutubeLogo, label: "YouTube", href: "https://youtube.com/@ideakicks" },
 ];
 
 export function Footer() {
@@ -84,6 +84,8 @@ export function Footer() {
                 <a
                   key={label}
                   href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={label}
                   className="w-9 h-9 rounded-full bg-white/06 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/12 transition-all duration-200"
                 >

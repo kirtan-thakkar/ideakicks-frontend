@@ -129,7 +129,8 @@
   }
 
   html {
-    background: #082D4D;
+    overflow-x: clip;
+    background: #ffffff;
     font-size: var(--font-size);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -139,7 +140,8 @@
 
   body {
     @apply text-foreground;
-    background: #082D4D;
+    overflow-x: clip;
+    background: #ffffff;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -149,7 +151,8 @@
 
   #root {
     min-height: 100vh;
-    background: #082D4D;
+    overflow-x: clip;
+    background: #ffffff;
     font-family: var(--font-sans);
   }
 
