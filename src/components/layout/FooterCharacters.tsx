@@ -67,26 +67,25 @@ export function FooterCharacters() {
                   : `rotate(${char.rotationDeg}deg) translateY(${char.yOffsetPx}px)`,
               }}
               onClick={() => handleCardClick(char.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleCardClick(char.id);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              aria-pressed={isFlipped}
-              aria-label={`${char.name} - ${char.title}. Hover or tap to flip.`}
             >
               <div className={`flip-card-inner rounded-3xl ${isFlipped ? "is-flipped" : ""}`}>
                 {/* ─── FRONT FACE ─── */}
                 <div className="flip-card-front bg-white/08 hover:bg-white/12 backdrop-blur-md rounded-3xl p-5 sm:p-6 border border-white/20 hover:border-[#6FD179]/60 shadow-[0_16px_36px_rgba(0,0,0,0.35)] flex flex-col items-center justify-between transition-colors duration-300">
                   {/* Subtle top indicator */}
                   <div className="w-full flex items-center justify-end text-white/40 group-hover:text-[#6FD179] transition-colors">
-                    <span className="text-[0.7rem] flex items-center gap-1 font-medium">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCardClick(char.id);
+                      }}
+                      aria-expanded={isFlipped}
+                      aria-label={`Flip card for ${char.name}, ${char.title}`}
+                      className="text-[0.7rem] flex items-center gap-1 font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6FD179] rounded px-1.5 py-0.5"
+                    >
                       <ArrowsClockwise size={13} className="transition-transform duration-500 group-hover:rotate-180" />
                       Flip
-                    </span>
+                    </button>
                   </div>
 
                   {/* Character Illustration */}
@@ -162,6 +161,7 @@ export function FooterCharacters() {
                   <div className="pt-2.5 border-t border-white/10 shrink-0 mt-auto w-full">
                     <Link
                       to={char.link}
+                      tabIndex={isFlipped ? 0 : -1}
                       className="inline-flex items-center justify-between w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-xs font-semibold bg-[#6FD179] text-[#082D4D] hover:bg-[#5bc468] transition-all duration-200 group/link shadow-md"
                       onClick={(e) => e.stopPropagation()}
                     >

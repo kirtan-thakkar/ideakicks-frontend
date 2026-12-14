@@ -243,6 +243,44 @@ export function Waitlist() {
   const [activeSpotlightIdx, setActiveSpotlightIdx] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("all");
   const [activeModalProject, setActiveModalProject] = useState<ProductionProject | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeModalProject) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modalRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveModalProject(null);
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      prevFocus?.focus?.();
+    };
+  }, [activeModalProject]);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -955,14 +993,14 @@ export function Waitlist() {
         <div 
           role="dialog"
           aria-modal="true"
+          aria-labelledby="waitlist-project-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setActiveModalProject(null)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setActiveModalProject(null);
-          }}
         >
           <div 
-            className="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl border border-[#E8EBEE] max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+            ref={modalRef}
+            tabIndex={-1}
+            className="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl border border-[#E8EBEE] max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Image Hero */}
@@ -1013,7 +1051,7 @@ export function Waitlist() {
                   {activeModalProject.stage}
                 </span>
               </div>
-              <h3 className="text-2xl font-semibold text-[#082D4D]" style={{ fontFamily: CD }}>
+              <h3 id="waitlist-project-modal-title" className="text-2xl font-semibold text-[#082D4D]" style={{ fontFamily: CD }}>
                 {activeModalProject.name}
               </h3>
               <p className="text-xs sm:text-sm text-[#6B7681] mt-1">{activeModalProject.tagline}</p>

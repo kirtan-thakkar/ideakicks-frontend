@@ -91,38 +91,40 @@ function AppLayout() {
       <CharacterCursor />
       <Toaster position="bottom-right" richColors />
       {!hideHeader && <Header />}
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/creator-studio/:id" element={<CreatorStudio />} />
-          <Route path="/campaign/:id" element={<Campaign />} />
-          <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
-          <Route path="/campaign/:id/back" element={<BackCampaign />} />
-          <Route path="/start" element={<StartProject />} />
-          <Route path="/start/application" element={<ProjectWizard />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/creators" element={<Navigate to="/start" replace />} />
-          <Route path="/backers" element={<BackerLanding />} />
-          <Route path="/vendors" element={<VendorLanding />} />
-          <Route path="/partners" element={<VendorLanding />} />
-          <Route path="/mentors" element={<Navigate to="/contact" replace />} />
-          <Route path="/investors" element={<Navigate to="/contact" replace />} />
-          <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/success-stories" element={<SuccessStories />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/legal" element={<Legal />} />
-          <Route path="/waitlist" element={<Waitlist />} />
-          <Route path="/blog" element={<Navigate to="/explore" replace />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <main id="main-content" tabIndex={-1} className="outline-none">
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/creator-studio/:id" element={<CreatorStudio />} />
+            <Route path="/campaign/:id" element={<Campaign />} />
+            <Route path="/campaign/:id/updates" element={<CampaignUpdates />} />
+            <Route path="/campaign/:id/back" element={<BackCampaign />} />
+            <Route path="/start" element={<StartProject />} />
+            <Route path="/start/application" element={<ProjectWizard />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/creators" element={<Navigate to="/start" replace />} />
+            <Route path="/backers" element={<BackerLanding />} />
+            <Route path="/vendors" element={<VendorLanding />} />
+            <Route path="/partners" element={<VendorLanding />} />
+            <Route path="/mentors" element={<Navigate to="/contact" replace />} />
+            <Route path="/investors" element={<Navigate to="/contact" replace />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/success-stories" element={<SuccessStories />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/legal" element={<Legal />} />
+            <Route path="/waitlist" element={<Waitlist />} />
+            <Route path="/blog" element={<Navigate to="/explore" replace />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
       {!hideCTA && <GlobalCTA />}
       {!hideFooter && <Footer />}
     </>

@@ -491,10 +491,8 @@ export function AboutUs() {
                 <div
                   key={m.id}
                   className="h-[460px] sm:h-[480px] w-full flip-card-container group rounded-2xl cursor-pointer"
-                  onMouseEnter={() => setActiveCardId(m.id)}
-                  onMouseLeave={() => setActiveCardId(null)}
-                  onPointerEnter={() => setActiveCardId(m.id)}
-                  onPointerLeave={() => setActiveCardId(null)}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setActiveCardId(m.id); }}
+                  onPointerLeave={(e) => { if (e.pointerType === "mouse") setActiveCardId(null); }}
                   onClick={() => setActiveCardId((prev) => (prev === m.id ? null : m.id))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {

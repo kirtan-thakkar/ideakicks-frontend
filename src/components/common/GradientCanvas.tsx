@@ -181,31 +181,45 @@ export function GradientCanvas({ className = "", variant = "hero" }: GradientCan
     const preset = GRADIENT_PRESETS[variant];
 
     // Cap DPR to 1.25 for peak performance and battery/CPU efficiency
-    const renderer = new Renderer({
-      alpha: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 1.25),
-    });
-    const gl = renderer.gl;
-    gl.canvas.style.width = "100%";
-    gl.canvas.style.height = "100%";
-    container.appendChild(gl.canvas);
+    let renderer: Renderer;
+    let gl: Renderer["gl"];
+    let mesh: Mesh;
+    let program: Program;
+    try {
+      renderer = new Renderer({
+        alpha: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 1.25),
+      });
+      gl = renderer.gl;
+      gl.canvas.style.width = "100%";
+      gl.canvas.style.height = "100%";
+      container.appendChild(gl.canvas);
 
-    const geometry = new Triangle(gl);
-    const program = new Program(gl, {
-      vertex: vertexShader,
-      fragment: fragmentShader,
-      uniforms: {
-        uTime: { value: 0 },
-        uColor1: { value: preset.colors[0] },
-        uColor2: { value: preset.colors[1] },
-        uColor3: { value: preset.colors[2] },
-        uColor4: { value: preset.colors[3] },
-        uColor5: { value: preset.colors[4] },
-        uNoiseStrength: { value: preset.noise },
-        uMode: { value: preset.mode },
-      },
-    });
-    const mesh = new Mesh(gl, { geometry, program });
+      const geometry = new Triangle(gl);
+      program = new Program(gl, {
+        vertex: vertexShader,
+        fragment: fragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uColor1: { value: preset.colors[0] },
+          uColor2: { value: preset.colors[1] },
+          uColor3: { value: preset.colors[2] },
+          uColor4: { value: preset.colors[3] },
+          uColor5: { value: preset.colors[4] },
+          uNoiseStrength: { value: preset.noise },
+          uMode: { value: preset.mode },
+        },
+      });
+      mesh = new Mesh(gl, { geometry, program });
+    } catch {
+      return;
+    }
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      isVisible = false;
+    };
+    gl.canvas.addEventListener("webglcontextlost", handleContextLost);
 
     // Avoid forced synchronous reflow by deferring initial size
     let isVisible = true;
@@ -252,6 +266,8 @@ export function GradientCanvas({ className = "", variant = "hero" }: GradientCan
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       cancelAnimationFrame(animationFrame);
+      gl.canvas.removeEventListener("webglcontextlost", handleContextLost);
+      gl.getExtension("WEBGL_LOSS_CONTEXT")?.loseContext();
       if (container.contains(gl.canvas)) {
         container.removeChild(gl.canvas);
       }

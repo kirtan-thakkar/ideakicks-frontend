@@ -25,8 +25,13 @@ export function Contact() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.subject.trim()) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!form.name.trim() || !form.email.trim() || !form.subject.trim() || !form.note.trim()) {
       setError("Please fill in all required fields.");
+      return;
+    }
+    if (!emailPattern.test(form.email.trim())) {
+      setError("Please enter a valid email address.");
       return;
     }
     setError("");
